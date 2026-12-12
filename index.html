@@ -4,7 +4,12 @@
   <meta charset="UTF-8">
   <!-- Fa sì che la pagina si adatti alla larghezza del telefono -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Voti e assenze ITS</title>
+  <title>Registro ITS</title>
+  <!-- PWA: descrizione dell'app installabile, colore della barra di sistema, icone -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2c2d84">
+  <link rel="icon" type="image/png" href="icone/favicon-48.png">
+  <link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,6 +22,7 @@
     <div id="utente" class="utente" hidden>
       <span id="utente-email"></span>
       <span id="stato-sync" class="stato-sync"></span>
+      <button type="button" id="installa" hidden>Installa app</button>
       <button type="button" id="esci">Esci</button>
     </div>
   </header>

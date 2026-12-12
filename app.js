@@ -798,4 +798,35 @@ function formattaNumero(n) {
 
 
 // =====================================================================
+//  11. APP INSTALLABILE (PWA)
+// =====================================================================
+
+// Registro il service worker (sw.js), che permette installazione e uso offline.
+// "serviceWorker in navigator" controlla che il browser lo supporti.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(errore =>
+    console.warn("Service worker non registrato:", errore));
+}
+
+// Quando il browser dice che l'app si può installare, mostro il pulsante "Installa app".
+// (Il browser ha anche la sua voce di menu: questo pulsante è solo una scorciatoia.)
+let richiestaInstallazione = null;
+window.addEventListener("beforeinstallprompt", evento => {
+  evento.preventDefault();                 // non mostrare subito il banner del browser
+  richiestaInstallazione = evento;
+  document.getElementById("installa").hidden = false;
+});
+document.getElementById("installa").addEventListener("click", async () => {
+  if (!richiestaInstallazione) return;
+  richiestaInstallazione.prompt();         // finestra di installazione del browser
+  await richiestaInstallazione.userChoice;
+  richiestaInstallazione = null;
+  document.getElementById("installa").hidden = true;
+});
+window.addEventListener("appinstalled", () => {
+  document.getElementById("installa").hidden = true;
+});
+
+
+// =====================================================================
 avvia();
