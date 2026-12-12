@@ -48,7 +48,7 @@ document.getElementById("scegli-file").addEventListener("change", async (evento)
     iniziaCon(JSON.parse(await file.text()));
     document.getElementById("carica-manuale").hidden = true;
   } catch {
-    alert("Il file scelto non è un modello valido.");
+    avvisa("File non valido", "Il file scelto non è un modello del corso.");
   }
 });
 
@@ -76,7 +76,7 @@ function aggiornaDati() {
   ridisegna();
   salvaDatiPersonali(personali).catch(errore => {
     console.error("Salvataggio non riuscito:", errore);
-    alert("Salvataggio non riuscito: " + errore.message);
+    avvisa("Salvataggio non riuscito", errore.message);
   });
 }
 
@@ -121,11 +121,10 @@ function alArrivoDati(dati, stato) {
     if (!stato.esiste && locali) {
       const msg = `In questo browser ci sono ${locali.prove.length} voti e ${locali.assenze.length} assenze ` +
                   `inseriti prima del login. Vuoi copiarli nel tuo account?`;
-      if (confirm(msg)) {
-        personali = locali;
-        aggiornaDati();
-      }
       segnaDatiLocaliCopiati();
+      chiediConferma("Copiare i dati nel tuo account?", msg, "Copia").then(ok => {
+        if (ok) { personali = locali; aggiornaDati(); }
+      });
     }
   }
 }
@@ -654,7 +653,8 @@ function disegnaElenco() {
     boxVoti.appendChild(creaVoceElenco(
       `${formattaData(p.data)} · Voto ${formattaNumero(p.voto)}`, dettaglio,
       () => avviaModifica("prove", p.id),
-      () => eliminaVoce("prove", p.id, `il voto ${p.voto} del ${formattaData(p.data)}`)));
+      () => eliminaVoce("prove", p.id, "Eliminare questo voto?",
+                        `Voto ${formattaNumero(p.voto)} del ${formattaData(p.data)} (${p.materie.join(" + ")}).`)));
   }
 
   // --- assenze, dalla più recente: solo data e ore ---
@@ -666,7 +666,8 @@ function disegnaElenco() {
     boxAssenze.appendChild(creaVoceElenco(
       `${formattaData(a.data)} · ${a.ore} h`, null,
       () => avviaModifica("assenze", a.id),
-      () => eliminaVoce("assenze", a.id, `l'assenza di ${a.ore} h del ${formattaData(a.data)}`)));
+      () => eliminaVoce("assenze", a.id, "Eliminare questa assenza?",
+                        `${a.ore} h di assenza del ${formattaData(a.data)}.`)));
   }
 }
 
@@ -690,8 +691,9 @@ function creaVoceElenco(titolo, dettaglio, alClicModifica, alClicElimina) {
 }
 
 // tipo = "prove" oppure "assenze"
-function eliminaVoce(tipo, id, descrizione) {
-  if (!confirm(`Vuoi eliminare ${descrizione}?`)) return;
+async function eliminaVoce(tipo, id, titolo, testo) {
+  const ok = await chiediConferma(titolo, testo + " L'operazione non si può annullare.", "Elimina", true);
+  if (!ok) return;
   personali[tipo] = personali[tipo].filter(x => x.id !== id);   // tengo tutti tranne quello
   aggiornaDati();
 }
@@ -704,20 +706,57 @@ document.getElementById("importa").addEventListener("change", async (evento) => 
   try {
     const dati = leggiBackup(await file.text());
     const msg = `Il backup contiene ${dati.prove.length} voti e ${dati.assenze.length} assenze. ` +
-                `Sostituisce i dati attuali (${personali.prove.length} voti, ${personali.assenze.length} assenze). Continuo?`;
-    if (confirm(msg)) {
+                `Prenderà il posto dei dati attuali (${personali.prove.length} voti, ${personali.assenze.length} assenze).`;
+    if (await chiediConferma("Importare il backup?", msg, "Importa", true)) {
       personali = dati;
       aggiornaDati();
     }
   } catch (errore) {
-    alert("Impossibile importare: " + errore.message);
+    avvisa("Importazione non riuscita", errore.message);
   }
   evento.target.value = "";   // permette di reimportare lo stesso file
 });
 
 
 // =====================================================================
-//  9. FUNZIONI DI UTILITÀ
+//  9. FINESTRE DI CONFERMA E DI AVVISO DELL'APP
+// =====================================================================
+//  Al posto di confirm() e alert() del browser, che mostrano sempre in cima
+//  l'indirizzo del sito, uso un <dialog> dell'HTML con testi e pulsanti miei.
+//
+//  chiediConferma restituisce una Promise: con "await" aspetto la scelta,
+//  e ottengo true (pulsante di conferma) oppure false (Annulla).
+
+function chiediConferma(titolo, testo, etichettaOk = "Conferma", pericolosa = false) {
+  return apriFinestra(titolo, testo, etichettaOk, pericolosa, true);
+}
+
+function avvisa(titolo, testo) {
+  return apriFinestra(titolo, testo, "OK", false, false);
+}
+
+function apriFinestra(titolo, testo, etichettaOk, pericolosa, conAnnulla) {
+  const finestra = document.getElementById("finestra");
+  document.getElementById("finestra-titolo").textContent = titolo;
+  document.getElementById("finestra-testo").textContent = testo;
+  const ok = document.getElementById("finestra-ok");
+  const annulla = document.getElementById("finestra-annulla");
+  ok.textContent = etichettaOk;
+  ok.className = pericolosa ? "pericolo" : "primario";
+  annulla.hidden = !conAnnulla;
+
+  return new Promise(risolvi => {
+    // quando la finestra si chiude, il suo returnValue dice quale pulsante è stato premuto
+    finestra.addEventListener("close", () => risolvi(finestra.returnValue === "ok"), { once: true });
+    finestra.returnValue = "";
+    finestra.showModal();
+    ok.focus();
+  });
+}
+
+
+// =====================================================================
+//  10. FUNZIONI DI UTILITÀ
 // =====================================================================
 
 // Crea un elemento HTML con classe e testo opzionali (testo sempre sicuro)

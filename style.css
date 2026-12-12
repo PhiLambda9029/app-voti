@@ -254,3 +254,21 @@ legend { font-size: 14px; color: var(--tenue); padding: 0 4px; }
 .stato-sync.attesa { color: var(--giallo); }
 .login { max-width: 420px; margin: 24px auto; }
 .login h2 { margin: 0; }
+
+/* =====================================================================
+   Finestre di conferma e avviso dell'app
+   ===================================================================== */
+.finestra {
+  border: 1px solid var(--bordo); border-radius: 14px; padding: 20px;
+  width: min(92vw, 380px); background: var(--carta); color: var(--testo);
+}
+.finestra::backdrop { background: rgba(0, 0, 0, 0.45); }
+.finestra h2 { margin: 0 0 8px; font-size: 18px; }
+.finestra p { margin: 0 0 18px; color: var(--tenue); line-height: 1.5; }
+.finestra-pulsanti { display: flex; justify-content: flex-end; gap: 8px; }
+.finestra-pulsanti button {
+  font: inherit; font-size: 15px; padding: 9px 16px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--bordo); background: var(--carta); color: var(--testo);
+}
+.finestra-pulsanti button.primario { background: var(--testo); color: var(--carta); border: none; font-weight: 600; }
+.finestra-pulsanti button.pericolo { background: var(--scarso); color: #fff; border: none; font-weight: 600; }

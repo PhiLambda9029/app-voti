@@ -93,7 +93,7 @@ function ascoltaDatiPersonali(callback) {
     );
   }, errore => {
     console.error("Errore nella lettura dei dati:", errore);
-    alert("Non riesco a leggere i tuoi dati: " + errore.message);
+    avvisa("Dati non disponibili", "Non riesco a leggere i tuoi dati: " + errore.message);
   });
 }
 

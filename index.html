@@ -130,6 +130,19 @@
     </section>
   </main>
 
+  <!-- Finestra di conferma/avviso dell'app (sostituisce confirm e alert del browser) -->
+  <dialog id="finestra" class="finestra">
+    <form method="dialog">
+      <h2 id="finestra-titolo"></h2>
+      <p id="finestra-testo"></p>
+      <div class="finestra-pulsanti">
+        <!-- value = cosa finisce in finestra.returnValue quando si preme il pulsante -->
+        <button value="annulla" id="finestra-annulla">Annulla</button>
+        <button value="ok" id="finestra-ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Barra di navigazione in basso -->
   <nav id="barra" class="barra" hidden>
     <button type="button" data-vista="riepilogo" class="attivo">Riepilogo</button>
