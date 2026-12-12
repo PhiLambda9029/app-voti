@@ -1,0 +1,256 @@
+/* Colori e misure in un posto solo: cambiandoli qui cambia tutta la pagina */
+:root {
+  --sfondo: #f5f5f4;
+  --carta: #ffffff;
+  --testo: #1c1c1c;
+  --tenue: #6b6b6b;
+  --bordo: #e2e2e0;
+  --accento: #1d5fa5;
+  --avviso-sfondo: #fdf3dc;
+  --avviso-testo: #7a4b00;
+  --raggio: 10px;
+}
+
+/* Tema scuro automatico se il telefono o il PC sono impostati in modalità scura */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sfondo: #161616;
+    --carta: #222222;
+    --testo: #ececec;
+    --tenue: #a0a0a0;
+    --bordo: #333333;
+    --accento: #7fb2ea;
+    --avviso-sfondo: #3a2e12;
+    --avviso-testo: #f3cf7a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* Un elemento con l'attributo hidden resta nascosto anche se un'altra regola
+   gli dà display: grid o flex (senza questa riga i form si sovrapporrebbero) */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--sfondo);
+  color: var(--testo);
+  line-height: 1.5;
+}
+
+header, main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1 { font-size: 22px; margin: 8px 0 0; font-weight: 600; }
+h2 { font-size: 17px; margin: 0; font-weight: 600; }
+.tenue { color: var(--tenue); margin: 4px 0 0; font-size: 14px; }
+
+/* Riquadri riassuntivi: si dispongono da soli su 2 o 4 colonne in base allo schermo */
+.riquadri {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.riquadro {
+  background: var(--carta);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  padding: 12px;
+}
+.riquadro .etichetta { font-size: 13px; color: var(--tenue); }
+.riquadro .valore { font-size: 22px; font-weight: 600; }
+
+/* Scheda di un modulo */
+.modulo {
+  background: var(--carta);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.modulo-testa {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--bordo);
+}
+.modulo-ore { font-size: 14px; color: var(--tenue); white-space: nowrap; }
+
+.etichetta-provvisorio {
+  font-size: 11px;
+  background: var(--avviso-sfondo);
+  color: var(--avviso-testo);
+  padding: 1px 6px;
+  border-radius: 6px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* Tabella delle materie */
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--bordo); vertical-align: top; }
+th { font-size: 12px; color: var(--tenue); font-weight: 500; }
+tr:last-child td { border-bottom: none; }
+td.numero, th.numero { text-align: right; white-space: nowrap; }
+td.solo-pc { white-space: nowrap; }   /* docente e periodo su una riga sola */
+.uf { font-weight: 600; color: var(--accento); white-space: nowrap; }
+.nota { font-size: 12px; color: var(--avviso-testo); background: var(--avviso-sfondo);
+        border-radius: 6px; padding: 4px 8px; margin-top: 4px; }
+
+/* Sul telefono nascondo le colonne meno importanti per non stringere troppo il testo */
+@media (max-width: 600px) {
+  .solo-pc { display: none; }
+  th, td { padding: 8px 10px; }
+}
+
+#carica-manuale {
+  background: var(--avviso-sfondo);
+  color: var(--avviso-testo);
+  border-radius: var(--raggio);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+/* =====================================================================
+   Passo 3: viste, barra di navigazione, form, elenco
+   ===================================================================== */
+:root { --buono: #1e7a3c; --buono-sfondo: #e3f3e8; --scarso: #b42318; --scarso-sfondo: #fdecea;
+        --giallo: #c98a00; --neutro-sfondo: #ececea; }
+@media (prefers-color-scheme: dark) {
+  :root { --buono: #6fd08f; --buono-sfondo: #18311f; --scarso: #ff8a80; --scarso-sfondo: #3a1a18;
+          --giallo: #f0b93a; --neutro-sfondo: #2e2e2e; }
+}
+
+main { padding-bottom: 90px; }            /* spazio per la barra in basso */
+.piccolo { font-size: 12px; }
+.rosso-testo { color: var(--scarso); font-weight: 600; }
+.titolo-sezione { margin: 18px 0 8px; }
+
+/* Barra di navigazione fissa in basso */
+.barra {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: flex; justify-content: center; gap: 6px;
+  background: var(--carta); border-top: 1px solid var(--bordo);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+}
+.barra button {
+  flex: 1; max-width: 220px; padding: 10px; font-size: 15px;
+  background: none; border: none; border-radius: 8px; color: var(--tenue); cursor: pointer;
+}
+.barra button.attivo { background: var(--neutro-sfondo); color: var(--testo); font-weight: 600; }
+
+/* Riquadro assenze */
+.riquadro-assenze {
+  background: var(--carta); border: 1px solid var(--bordo); border-radius: var(--raggio);
+  padding: 12px 14px; margin-bottom: 16px;
+}
+.riga-assenze { display: flex; justify-content: space-between; align-items: baseline; }
+.riga-assenze .etichetta { color: var(--tenue); font-size: 14px; }
+.riga-assenze .valore { font-size: 24px; font-weight: 600; }
+.barra-assenze { height: 10px; background: var(--neutro-sfondo); border-radius: 5px; overflow: hidden; margin: 6px 0; }
+.riempimento { height: 100%; border-radius: 5px; min-width: 2px; }
+.riempimento.verde { background: var(--buono); }
+.riempimento.giallo { background: var(--giallo); }
+.riempimento.rosso { background: var(--scarso); }
+
+/* Voto del modulo */
+.modulo-voto { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pastiglia { font-weight: 700; font-size: 15px; padding: 2px 10px; border-radius: 8px; }
+.pastiglia.buona { background: var(--buono-sfondo); color: var(--buono); }
+.pastiglia.scarsa { background: var(--scarso-sfondo); color: var(--scarso); }
+.pastiglia.neutra { background: var(--neutro-sfondo); color: var(--tenue); }
+.modulo-piede { padding: 10px 14px; border-top: 1px solid var(--bordo); display: grid; gap: 6px; }
+.info { font-size: 14px; padding: 6px 10px; border-radius: 8px; background: var(--neutro-sfondo); }
+.info.buona { background: var(--buono-sfondo); color: var(--buono); }
+.info.scarsa { background: var(--scarso-sfondo); color: var(--scarso); }
+
+/* Interruttore Assenza / Voto */
+.interruttore { display: flex; border: 1px solid var(--bordo); border-radius: var(--raggio); overflow: hidden; margin-bottom: 12px; }
+.interruttore button { flex: 1; padding: 10px; font-size: 15px; border: none; background: var(--carta); color: var(--testo); cursor: pointer; }
+.interruttore button.attivo { background: var(--testo); color: var(--carta); font-weight: 600; }
+
+/* Form */
+.scheda-form {
+  background: var(--carta); border: 1px solid var(--bordo); border-radius: var(--raggio);
+  padding: 14px; display: grid; gap: 12px;
+}
+.scheda-form label { display: grid; gap: 4px; font-size: 14px; color: var(--tenue); }
+.scheda-form input[type=date], .scheda-form input[type=time], .scheda-form input[type=number],
+.scheda-form input[type=text], .scheda-form select {
+  font: inherit; font-size: 16px; padding: 8px 10px; color: var(--testo);
+  background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 8px; width: 100%;
+}
+fieldset { border: 1px solid var(--bordo); border-radius: 8px; padding: 8px 10px; margin: 0; }
+legend { font-size: 14px; color: var(--tenue); padding: 0 4px; }
+.scheda-form label.spunta, .scheda-form label.scelta {
+  display: flex; align-items: center; gap: 6px; color: var(--testo); font-size: 15px; padding: 4px 0;
+}
+.scheda-form button, .pulsante-file {
+  font: inherit; font-size: 15px; padding: 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--bordo); background: var(--carta); color: var(--testo); text-align: center;
+}
+.scheda-form label.pulsante-file { display: block; color: var(--testo); font-size: 15px; }
+.scheda-form button.primario { background: var(--testo); color: var(--carta); border: none; font-weight: 600; }
+
+.lezione { border: 1px solid var(--bordo); border-radius: 8px; padding: 10px; display: grid; gap: 6px; margin-bottom: 8px; }
+.lezione-titolo { font-weight: 600; font-size: 14px; }
+.scelte { display: flex; gap: 14px; flex-wrap: wrap; }
+.orari { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.orari[hidden] { display: none; }
+.totale { font-weight: 600; margin: 0; }
+.errore { color: var(--scarso); font-size: 14px; margin: 0; }
+.conferma { background: var(--buono-sfondo); color: var(--buono); padding: 10px 12px; border-radius: 8px; margin-top: 12px; }
+
+/* Elenco */
+.voce {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--carta); border: 1px solid var(--bordo); border-radius: 8px; padding: 10px 12px; margin-bottom: 6px;
+}
+.voce .elimina {
+  font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 6px; cursor: pointer;
+  background: none; border: 1px solid var(--bordo); color: var(--scarso);
+}
+
+/* =====================================================================
+   Passo 4: grafico, medie annuali, modifica
+   ===================================================================== */
+.riquadro-grafico {
+  background: var(--carta); border: 1px solid var(--bordo); border-radius: var(--raggio);
+  padding: 12px 14px; margin-bottom: 16px;
+}
+.riga-titolo { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.medie { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.media { background: var(--sfondo); border-radius: 8px; padding: 8px 10px; }
+.valore-media { font-size: 20px; font-weight: 600; }
+.nota-medie { grid-column: 1 / -1; }
+.contenitore-grafico { position: relative; height: 240px; }   /* altezza fissa: Chart.js si adatta */
+
+.avviso-modifica {
+  background: var(--avviso-sfondo); color: var(--avviso-testo);
+  border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; font-weight: 600;
+}
+.voce-pulsanti { display: flex; gap: 6px; flex-shrink: 0; }
+.voce .modifica {
+  font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 6px; cursor: pointer;
+  background: none; border: 1px solid var(--bordo); color: var(--accento);
+}
+
+/* =====================================================================
+   Passo 5: login e utente collegato
+   ===================================================================== */
+.utente { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--tenue); }
+.utente button {
+  font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  background: none; border: 1px solid var(--bordo); color: var(--testo);
+}
+.stato-sync.ok { color: var(--buono); }
+.stato-sync.attesa { color: var(--giallo); }
+.login { max-width: 420px; margin: 24px auto; }
+.login h2 { margin: 0; }

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collaudo calcoli</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ok   { color: #1e7a3c; font-weight: 600; }
+    .ko   { color: #b42318; font-weight: 600; }
+    .esito { font-size: 18px; margin: 8px 0 16px; }
+    td.centro { text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Collaudo del motore di calcolo</h1>
+    <p class="tenue">Ogni riga esegue un calcolo di calcoli.js e lo confronta con il risultato atteso.</p>
+  </header>
+  <main>
+    <p id="esito" class="esito">Esecuzione…</p>
+    <div id="gruppi"></div>
+  </main>
+
+  <script src="calcoli.js"></script>
+  <script>
+    // -----------------------------------------------------------------
+    //  Piccolo "banco di collaudo"
+    // -----------------------------------------------------------------
+    // Ogni test ha: gruppo, descrizione, valore atteso, valore ottenuto.
+    // I numeri si confrontano con una tolleranza minima, perché i calcoli
+    // con i decimali possono dare 59.900000000000006 invece di 59.9.
+    const risultati = [];
+
+    function verifica(gruppo, descrizione, atteso, ottenuto) {
+      let superato;
+      if (typeof atteso === "number" && typeof ottenuto === "number") {
+        superato = Math.abs(atteso - ottenuto) < 1e-6;
+      } else {
+        superato = atteso === ottenuto;
+      }
+      risultati.push({ gruppo, descrizione, atteso, ottenuto, superato });
+    }
+
+    // Mostra un numero in formato italiano, massimo 2 decimali
+    function mostra(v) {
+      if (typeof v === "number") return v.toLocaleString("it-IT", { maximumFractionDigits: 2 });
+      if (v === true) return "sì";
+      if (v === false) return "no";
+      if (v === null) return "nessuno";
+      return String(v);
+    }
+
+    async function eseguiTest() {
+      // Uso il file modello vero: materie, ore e regole sono quelle reali
+      const dati = await (await fetch("modello-corso-irs-2026-2028.json")).json();
+      const voti = dati.regole.voti;
+      const assenze = dati.regole.assenze;
+      const materie = dati.materie;
+
+      // ---------- Arrotondamento ----------
+      const G1 = "Arrotondamento del modulo";
+      verifica(G1, "59,5 → 60", 60, arrotonda(59.5, voti.arrotondamento));
+      verifica(G1, "59,49 → 59", 59, arrotonda(59.49, voti.arrotondamento));
+      verifica(G1, "58,5 → 59", 59, arrotonda(58.5, voti.arrotondamento));
+      verifica(G1, "58 → 58", 58, arrotonda(58, voti.arrotondamento));
+
+      // ---------- Voto materia ----------
+      const G2 = "Voto di una materia";
+      const proveDoppie = [
+        { voto: 60, materie: ["8.1"] },
+        { voto: 70, materie: ["8.1"] }
+      ];
+      verifica(G2, "Due prove in 8.1 (60 e 70), media semplice", 65, votoMateria("8.1", proveDoppie, voti));
+      verifica(G2, "Materia senza prove → nessun voto", null, votoMateria("8.3", proveDoppie, voti));
+
+      // ---------- Voto modulo ----------
+      const G3 = "Voto del modulo (media pesata sulle ore)";
+      const proveMod8 = [
+        { voto: 55, materie: ["8.1"] },   // 16 h
+        { voto: 62, materie: ["8.2"] }    // 16 h
+      ];
+      const m8 = votoModulo("8", materie, proveMod8, voti);
+      verifica(G3, "Modulo 8: 8.1 = 55, 8.2 = 62 → media", 58.5, m8.media);
+      verifica(G3, "Modulo 8: voto arrotondato", 59, m8.arrotondato);
+      verifica(G3, "Modulo 8: sufficiente?", false, m8.sufficiente);
+      verifica(G3, "Modulo 8: ore valutate / totali", "32 / 112", `${m8.oreValutate} / ${m8.oreTotali}`);
+
+      // Esempio dato in aula: materie da 32, 24 e 24 ore → (V1·32 + V2·24 + V3·24) / 80
+      // Uso il modulo 13: 13.1 (32 h), 13.2 (24 h), 13.3 (24 h)
+      const proveAula = [
+        { voto: 50, materie: ["13.1"] },
+        { voto: 70, materie: ["13.2"] },
+        { voto: 70, materie: ["13.3"] }
+      ];
+      const m13 = votoModulo("13", materie, proveAula, voti);
+      verifica(G3, "Esempio dell'aula: 50·32 + 70·24 + 70·24 su 80 h", 62, m13.media);
+
+      // Un test che copre due materie (disegno del 20/11: 7.1 e 7.2)
+      const proveDisegno = [{ voto: 70, materie: ["7.1", "7.2"] }];
+      const m7 = votoModulo("7", materie, proveDisegno, voti);
+      verifica(G3, "Una prova su 7.1 + 7.2 (voto 70) → media modulo 7", 70, m7.media);
+      verifica(G3, "…e conta 16 ore valutate", 16, m7.oreValutate);
+
+      // Materia non valutata: non deve entrare nella media
+      const materieMod = materie.map(m => m.uf === "8.2" ? { ...m, valutata: false } : m);
+      verifica(G3, "Se 8.2 non è valutata, il modulo 8 conta solo 8.1", 55,
+               votoModulo("8", materieMod, proveMod8, voti).media);
+
+      // ---------- Quanto mi serve ----------
+      const G4 = "Quanto mi serve";
+      const q1 = quantoMiServe("8", 60, materie, proveMod8, voti, true);
+      verifica(G4, "Modulo 8, obiettivo 60 contando l'arrotondamento (soglia 59,5)", 59.9, q1.votoNecessario);
+      verifica(G4, "…ore che mancano", 80, q1.oreMancanti);
+      const q2 = quantoMiServe("8", 60, materie, proveMod8, voti, false);
+      verifica(G4, "Modulo 8, obiettivo 60 pieno", 60.6, q2.votoNecessario);
+      const q3 = quantoMiServe("8", 60, materie, [], voti, true);
+      verifica(G4, "Modulo 8 senza voti: serve 59,5 in tutto", 59.5, q3.votoNecessario);
+
+      // ---------- Ore perse ----------
+      const G5 = "Ore perse (quarto d'ora accademico), lezione 9:00–13:00";
+      const lez = { inizio: "09:00", fine: "13:00", ore: 4 };
+      verifica(G5, "Entrata 9:15 → 0", 0, orePerse(lez, { entrata: "09:15" }, assenze));
+      verifica(G5, "Entrata 9:16 → 1", 1, orePerse(lez, { entrata: "09:16" }, assenze));
+      verifica(G5, "Entrata 10:10 (70 min) → 1", 1, orePerse(lez, { entrata: "10:10" }, assenze));
+      verifica(G5, "Entrata 10:20 (80 min) → 2", 2, orePerse(lez, { entrata: "10:20" }, assenze));
+      verifica(G5, "Uscita 12:50 → 0", 0, orePerse(lez, { uscita: "12:50" }, assenze));
+      verifica(G5, "Uscita 12:45 → 0", 0, orePerse(lez, { uscita: "12:45" }, assenze));
+      verifica(G5, "Uscita 12:44 → 1", 1, orePerse(lez, { uscita: "12:44" }, assenze));
+      verifica(G5, "Uscita 9:44 → 4", 4, orePerse(lez, { uscita: "09:44" }, assenze));
+      verifica(G5, "Uscita 9:50 → 3", 3, orePerse(lez, { uscita: "09:50" }, assenze));
+      verifica(G5, "Entrata 9:20 e uscita 12:40 → 2", 2, orePerse(lez, { entrata: "09:20", uscita: "12:40" }, assenze));
+      verifica(G5, "Assente tutto il giorno → 4", 4, orePerse(lez, null, assenze));
+      const lez2 = { inizio: "15:00", fine: "18:00", ore: 3 };
+      verifica(G5, "Lezione da 3 h (15–18), entrata 15:30 → 1", 1, orePerse(lez2, { entrata: "15:30" }, assenze));
+
+      // ---------- Riepilogo assenze ----------
+      const G6 = "Riepilogo assenze (limite 360 h)";
+      const r1 = riepilogoAssenze([{ ore: 4 }, { ore: 2 }, { ore: 1 }], assenze);
+      verifica(G6, "7 h perse → colore", "verde", r1.colore);
+      verifica(G6, "7 h perse → ore ancora perdibili (max 359 in tutto)", 352, r1.ancoraPerdibili);
+      verifica(G6, "180 h (50% del limite) → giallo", "giallo", riepilogoAssenze([{ ore: 180 }], assenze).colore);
+      verifica(G6, "288 h (80% del limite) → rosso", "rosso", riepilogoAssenze([{ ore: 288 }], assenze).colore);
+      verifica(G6, "359 h → ancora ammesso", false, riepilogoAssenze([{ ore: 359 }], assenze).escluso);
+      verifica(G6, "360 h → escluso", true, riepilogoAssenze([{ ore: 360 }], assenze).escluso);
+
+      // ---------- Media annuale (provvisoria) ----------
+      const G7 = "Media annuale (provvisoria) e andamento";
+      const proveAnno = [
+        { data: "2026-11-20", voto: 70, materie: ["7.1", "7.2"] },   // modulo 7: 70 su 16 h
+        { data: "2026-11-24", voto: 55, materie: ["8.1"] },          // modulo 8: 58,5 → 59 su 32 h
+        { data: "2027-01-19", voto: 62, materie: ["8.2"] }
+      ];
+      const ma = mediaAnnuale(1, materie, proveAnno, voti);
+      verifica(G7, "Media semplice dei moduli: (70 + 59) / 2", 64.5, ma.semplice);
+      verifica(G7, "Media pesata sulle ore: (70·16 + 59·32) / 48", 3008 / 48, ma.pesataOre);
+      verifica(G7, "Moduli con voto / moduli del 1° anno", "2 / 10", `${ma.moduliConVoto} / ${ma.moduliTotali}`);
+      verifica(G7, "Nessun voto → media vuota", null, mediaAnnuale(1, materie, [], voti).semplice);
+      const and = datiAndamento(proveAnno, materie);
+      verifica(G7, "Andamento: media progressiva dopo 2 prove (70·16 + 55·16) / 32", 62.5, and[1].mediaProgressiva);
+      verifica(G7, "Andamento: media progressiva finale (70·16 + 55·16 + 62·16) / 48", 62.333333333333336, and[2].mediaProgressiva);
+
+      mostraRisultati();
+    }
+
+    // -----------------------------------------------------------------
+    //  Disegno dei risultati, raggruppati per tipo di calcolo
+    // -----------------------------------------------------------------
+    function mostraRisultati() {
+      const superati = risultati.filter(r => r.superato).length;
+      const esito = document.getElementById("esito");
+      esito.textContent = `${superati} test superati su ${risultati.length}`;
+      esito.className = "esito " + (superati === risultati.length ? "ok" : "ko");
+
+      const contenitore = document.getElementById("gruppi");
+      const gruppi = [...new Set(risultati.map(r => r.gruppo))];   // nomi dei gruppi senza ripetizioni
+
+      for (const g of gruppi) {
+        const scheda = document.createElement("article");
+        scheda.className = "modulo";
+        const testa = document.createElement("div");
+        testa.className = "modulo-testa";
+        const h2 = document.createElement("h2");
+        h2.textContent = g;
+        testa.appendChild(h2);
+        scheda.appendChild(testa);
+
+        const tabella = document.createElement("table");
+        tabella.innerHTML = "<thead><tr><th></th><th>Caso</th><th class='numero'>Atteso</th><th class='numero'>Ottenuto</th></tr></thead>";
+        const corpo = document.createElement("tbody");
+        for (const r of risultati.filter(r => r.gruppo === g)) {
+          const riga = document.createElement("tr");
+          const celle = [
+            [r.superato ? "✅" : "❌", "centro"],
+            [r.descrizione, ""],
+            [mostra(r.atteso), "numero"],
+            [mostra(r.ottenuto), "numero " + (r.superato ? "" : "ko")]
+          ];
+          for (const [testo, classe] of celle) {
+            const td = document.createElement("td");
+            td.textContent = testo;
+            td.className = classe;
+            riga.appendChild(td);
+          }
+          corpo.appendChild(riga);
+        }
+        tabella.appendChild(corpo);
+        scheda.appendChild(tabella);
+        contenitore.appendChild(scheda);
+      }
+    }
+
+    eseguiTest().catch(errore => {
+      document.getElementById("esito").textContent = "Errore: " + errore.message;
+      document.getElementById("esito").className = "esito ko";
+    });
+  </script>
+</body>
+</html>

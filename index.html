@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <!-- Fa sì che la pagina si adatti alla larghezza del telefono -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voti e assenze ITS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Intestazione: i testi vengono riempiti da app.js leggendo il file modello -->
+  <header>
+    <h1 id="titolo-corso">Caricamento…</h1>
+    <p id="sottotitolo" class="tenue"></p>
+    <!-- Utente collegato: email, stato del salvataggio, pulsante Esci -->
+    <div id="utente" class="utente" hidden>
+      <span id="utente-email"></span>
+      <span id="stato-sync" class="stato-sync"></span>
+      <button type="button" id="esci">Esci</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Mostrato solo se il file modello non si riesce a caricare da solo -->
+    <section id="carica-manuale" hidden>
+      <p>Non riesco a leggere il file modello in automatico (succede se apri la pagina con doppio clic).
+         Sceglilo a mano qui sotto, oppure avvia la pagina con Live Server.</p>
+      <input type="file" id="scegli-file" accept=".json">
+    </section>
+
+    <!-- ============ ACCESSO (visibile finché non fai login) ============ -->
+    <section id="vista-login" hidden>
+      <div class="scheda-form login">
+        <h2>Accedi</h2>
+        <p class="tenue">Entra con il tuo account Google: i tuoi voti e le tue assenze saranno
+           gli stessi su telefono e PC, e solo tu potrai vederli.</p>
+        <button type="button" id="accedi" class="primario">Accedi con Google</button>
+        <p id="login-errore" class="errore" hidden></p>
+      </div>
+    </section>
+
+    <!-- ============ VISTA 1: RIEPILOGO ============ -->
+    <section id="vista-riepilogo" class="vista" hidden>
+      <div id="riquadro-assenze"></div>
+
+      <!-- Andamento dei voti e media annuale -->
+      <div class="riquadro-grafico">
+        <div class="riga-titolo">
+          <h2>Andamento voti</h2>
+        </div>
+        <div id="medie-annuali" class="medie"></div>
+        <!-- Il contenitore ha un'altezza fissa: Chart.js si adatta a lui -->
+        <div class="contenitore-grafico">
+          <canvas id="grafico-voti" aria-label="Grafico dell'andamento dei voti nel tempo"></canvas>
+        </div>
+        <p id="grafico-vuoto" class="tenue" hidden>Il grafico compare dopo il primo voto inserito.</p>
+      </div>
+
+      <div id="moduli"></div>
+    </section>
+
+    <!-- ============ VISTA 2: AGGIUNGI / MODIFICA ============ -->
+    <section id="vista-aggiungi" class="vista" hidden>
+      <!-- Visibile solo quando si modifica una voce esistente -->
+      <p id="avviso-modifica" class="avviso-modifica" hidden></p>
+
+      <!-- Interruttore Assenza / Voto (nascosto durante una modifica) -->
+      <div id="interruttore" class="interruttore">
+        <button type="button" id="scelta-assenza" class="attivo">Assenza</button>
+        <button type="button" id="scelta-voto">Voto</button>
+      </div>
+
+      <!-- --- Form assenza: solo data e ore --- -->
+      <form id="form-assenza" class="scheda-form" novalidate>
+        <label>Data
+          <input type="date" id="assenza-data" required>
+        </label>
+        <p id="assenza-calendario" class="tenue piccolo"></p>
+        <label>Ore di assenza
+          <input type="number" id="assenza-ore" min="1" max="12" step="1" inputmode="numeric" placeholder="1">
+        </label>
+        <p id="assenza-errore" class="errore" hidden></p>
+        <button type="submit" id="assenza-salva" class="primario">Salva assenza</button>
+        <button type="button" class="annulla-modifica" hidden>Annulla modifica</button>
+      </form>
+
+      <!-- --- Form voto --- -->
+      <form id="form-voto" class="scheda-form" novalidate hidden>
+        <label>Data della prova
+          <input type="date" id="voto-data" required>
+        </label>
+        <label>Voto (0–100)
+          <input type="number" id="voto-valore" min="0" max="100" step="1" inputmode="numeric" placeholder="72">
+        </label>
+        <label>Modulo
+          <select id="voto-modulo"></select>
+        </label>
+        <fieldset>
+          <legend>Materie coperte dalla prova</legend>
+          <div id="voto-materie"></div>
+        </fieldset>
+        <label>Nota (facoltativa)
+          <input type="text" id="voto-nota" maxlength="100" placeholder="Compito scritto">
+        </label>
+        <p id="voto-errore" class="errore" hidden></p>
+        <button type="submit" id="voto-salva" class="primario">Salva voto</button>
+        <button type="button" class="annulla-modifica" hidden>Annulla modifica</button>
+      </form>
+
+      <p id="conferma" class="conferma" hidden></p>
+    </section>
+
+    <!-- ============ VISTA 3: ELENCO ============ -->
+    <section id="vista-elenco" class="vista" hidden>
+      <p id="conferma-elenco" class="conferma" hidden></p>
+      <h2 class="titolo-sezione">Voti</h2>
+      <div id="elenco-voti"></div>
+      <h2 class="titolo-sezione">Assenze</h2>
+      <div id="elenco-assenze"></div>
+
+      <h2 class="titolo-sezione">Backup</h2>
+      <div class="scheda-form">
+        <p class="tenue">I dati sono salvati nel tuo account. Il backup è una copia di scorta in un file.</p>
+        <button type="button" id="esporta">Esporta backup</button>
+        <label class="pulsante-file">Importa backup
+          <input type="file" id="importa" accept=".json" hidden>
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra di navigazione in basso -->
+  <nav id="barra" class="barra" hidden>
+    <button type="button" data-vista="riepilogo" class="attivo">Riepilogo</button>
+    <button type="button" data-vista="aggiungi">Aggiungi</button>
+    <button type="button" data-vista="elenco">Elenco</button>
+  </nav>
+
+  <!-- Ordine importante: prima le librerie e i file con le funzioni, poi app.js che le usa -->
+  <script src="librerie/chart.umd.js"></script>
+  <script src="librerie/firebase-sdk.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="calcoli.js"></script>
+  <script src="archivio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

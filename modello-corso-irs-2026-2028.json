@@ -1,0 +1,1996 @@
+{
+  "formato": "app-voti-assenze/modello-corso",
+  "versione_formato": 1,
+  "corso": {
+    "nome": "Industrial Robotics Specialist",
+    "titolo": "Tecnico Superiore per lo sviluppo e l'integrazione di sistemi di automazione e robotica per l'industria",
+    "istituto": "ITS Prime - Tech Academy",
+    "sede": "Firenze",
+    "biennio": "2026-2028",
+    "calendario": {
+      "revisione": 10,
+      "data": "2026-12-02"
+    }
+  },
+  "regole": {
+    "voti": {
+      "minimo": 0,
+      "massimo": 100,
+      "sufficienza": 60,
+      "voto_materia": {
+        "prove_multiple": "media_semplice"
+      },
+      "voto_modulo": {
+        "metodo": "media_pesata_ore",
+        "solo_materie_con_voto": true
+      },
+      "arrotondamento": {
+        "applica_a": "modulo",
+        "metodo": "mezzo_per_eccesso",
+        "decimali": 0
+      },
+      "media_annuale": {
+        "metodo": "da_definire",
+        "mostra": [
+          "semplice",
+          "pesata_ore"
+        ]
+      },
+      "voto_finale": {
+        "peso_anno1": null,
+        "peso_anno2": null,
+        "peso_stage": null
+      }
+    },
+    "assenze": {
+      "ore_totali_corso": 1800,
+      "soglia_esclusione_percentuale": 20,
+      "limite_raggiunto_esclude": true,
+      "ambito": "totale_corso",
+      "include_stage": true,
+      "quarto_accademico": {
+        "minuti_tolleranza": 15,
+        "esattamente_15_ora_persa": false,
+        "vale_per": [
+          "entrata",
+          "uscita"
+        ]
+      },
+      "colori": {
+        "giallo_da_percentuale_limite": 50,
+        "rosso_da_percentuale_limite": 80
+      }
+    }
+  },
+  "stage": {
+    "ore": 800,
+    "voto": null,
+    "nota": "Il bando indica 800 h, la pagina del corso 760 h."
+  },
+  "moduli": [
+    {
+      "codice": "1",
+      "nome": "Empowerment e team building",
+      "nome_provvisorio": false,
+      "ore_bando": 32
+    },
+    {
+      "codice": "3",
+      "nome": "Pensare l'innovazione: filosofia e design thinking",
+      "nome_provvisorio": false,
+      "ore_bando": 48
+    },
+    {
+      "codice": "4",
+      "nome": "Competenze linguistiche",
+      "nome_provvisorio": false,
+      "ore_bando": 64
+    },
+    {
+      "codice": "5",
+      "nome": "Qualità, sicurezza e ambiente",
+      "nome_provvisorio": false,
+      "ore_bando": 40
+    },
+    {
+      "codice": "6",
+      "nome": "Fondamenti di tecnologia meccanica",
+      "nome_provvisorio": false,
+      "ore_bando": 80
+    },
+    {
+      "codice": "7",
+      "nome": "Fondamenti CAD e disegno tecnico",
+      "nome_provvisorio": false,
+      "ore_bando": 72
+    },
+    {
+      "codice": "8",
+      "nome": "Fondamenti di elettronica ed elettrotecnica",
+      "nome_provvisorio": false,
+      "ore_bando": 132
+    },
+    {
+      "codice": "9",
+      "nome": "Informatica applicata e AI",
+      "nome_provvisorio": true,
+      "ore_bando": null
+    },
+    {
+      "codice": "11",
+      "nome": "Manutenzione e gestione",
+      "nome_provvisorio": true,
+      "ore_bando": null
+    },
+    {
+      "codice": "13",
+      "nome": "Automazione industriale",
+      "nome_provvisorio": true,
+      "ore_bando": null
+    }
+  ],
+  "materie": [
+    {
+      "uf": "1.2",
+      "modulo": "1",
+      "anno": 1,
+      "nome": "Laboratorio di Self Empowerment e Team Building",
+      "tipo": "aula",
+      "ore": 12,
+      "valutata": true,
+      "inizio": "2026-11-09",
+      "fine": "2026-11-30",
+      "note": null
+    },
+    {
+      "uf": "1.3",
+      "modulo": "1",
+      "anno": 1,
+      "nome": "Problem setting and solving - decision making - time management",
+      "tipo": "aula",
+      "ore": 12,
+      "valutata": true,
+      "inizio": "2026-12-04",
+      "fine": "2026-12-14",
+      "note": null
+    },
+    {
+      "uf": "3.1",
+      "modulo": "3",
+      "anno": 1,
+      "nome": "Presupposti filosofici al Design Thinking",
+      "tipo": "aula",
+      "ore": 16,
+      "valutata": true,
+      "inizio": "2027-01-27",
+      "fine": "2027-03-24",
+      "note": null
+    },
+    {
+      "uf": "3.2",
+      "modulo": "3",
+      "anno": 1,
+      "nome": "Laboratorio di filosofia: Le Agorà",
+      "tipo": "aula",
+      "ore": 8,
+      "valutata": true,
+      "inizio": "2027-04-14",
+      "fine": "2027-05-03",
+      "note": null
+    },
+    {
+      "uf": "3.3",
+      "modulo": "3",
+      "anno": 1,
+      "nome": "Design thinking e pensiero critico",
+      "tipo": "aula",
+      "ore": 8,
+      "valutata": true,
+      "inizio": "2027-05-19",
+      "fine": "2027-05-31",
+      "note": null
+    },
+    {
+      "uf": "3.4",
+      "modulo": "3",
+      "anno": 1,
+      "nome": "Il valore dell'innovazione: laboratori pratici",
+      "tipo": "aula",
+      "ore": 16,
+      "valutata": true,
+      "inizio": "2027-06-08",
+      "fine": "2027-07-09",
+      "note": null
+    },
+    {
+      "uf": "4.1",
+      "modulo": "4",
+      "anno": 1,
+      "nome": "Teoria inglese",
+      "tipo": "aula",
+      "ore": 32,
+      "valutata": true,
+      "inizio": "2026-11-05",
+      "fine": "2027-01-21",
+      "note": "3 lezioni (17/12, 14/01, 21/01; 12 h) sono chiamate 'Laboratorio inglese' ma hanno codice 4.1: forse sono della 4.2. Da verificare."
+    },
+    {
+      "uf": "4.2",
+      "modulo": "4",
+      "anno": 1,
+      "nome": "Laboratorio inglese",
+      "tipo": "aula",
+      "ore": 20,
+      "valutata": true,
+      "inizio": "2027-01-27",
+      "fine": "2027-03-15",
+      "note": null
+    },
+    {
+      "uf": "5.1",
+      "modulo": "5",
+      "anno": 1,
+      "nome": "Politiche di qualità nell’utilizzo dei processi (ISO 9000)",
+      "tipo": "aula",
+      "ore": 8,
+      "valutata": true,
+      "inizio": "2026-11-11",
+      "fine": "2026-11-18",
+      "note": null
+    },
+    {
+      "uf": "5.2",
+      "modulo": "5",
+      "anno": 1,
+      "nome": "Sicurezza e prevenzione degli infortuni nei luoghi di lavoro (rischio elevato) ISO 18000",
+      "tipo": "aula",
+      "ore": 16,
+      "valutata": true,
+      "inizio": "2027-02-05",
+      "fine": "2027-02-15",
+      "note": null
+    },
+    {
+      "uf": "5.3",
+      "modulo": "5",
+      "anno": 1,
+      "nome": "Total Quality Management",
+      "tipo": "aula",
+      "ore": 16,
+      "valutata": true,
+      "inizio": "2026-12-02",
+      "fine": "2027-02-10",
+      "note": null
+    },
+    {
+      "uf": "6.1",
+      "modulo": "6",
+      "anno": 1,
+      "nome": "Tecnologia dei materiali",
+      "tipo": "aula",
+      "ore": 20,
+      "valutata": true,
+      "inizio": "2026-11-25",
+      "fine": "2026-12-09",
+      "note": null
+    },
+    {
+      "uf": "6.2",
+      "modulo": "6",
+      "anno": 1,
+      "nome": "Tecnologie meccaniche",
+      "tipo": "aula",
+      "ore": 20,
+      "valutata": true,
+      "inizio": "2026-12-11",
+      "fine": "2027-01-22",
+      "note": null
+    },
+    {
+      "uf": "6.3",
+      "modulo": "6",
+      "anno": 1,
+      "nome": "Misure meccaniche",
+      "tipo": "aula",
+      "ore": 16,
+      "valutata": true,
+      "inizio": "2027-04-02",
+      "fine": "2027-04-12",
+      "note": null
+    },
+    {
+      "uf": "7.1",
+      "modulo": "7",
+      "anno": 1,
+      "nome": "Elementi di disegno tecnico industriale",
+      "tipo": "aula",
+      "ore": 8,
+      "valutata": true,
+      "inizio": "2026-11-06",
+      "fine": "2026-11-13",
+      "note": null
+    },
+    {
+      "uf": "7.2",
+      "modulo": "7",
+      "anno": 1,
+      "nome": "Normativa per il disegno tecnico industriale",
+      "tipo": "aula",
+      "ore": 8,
+      "valutata": true,
+      "inizio": "2026-11-16",
+      "fine": "2026-11-20",
+      "note": null
+    },
+    {
+      "uf": "7.3",
+      "modulo": "7",
+      "anno": 1,
+      "nome": "CAD 2D e 3D",
+      "tipo": "laboratorio",
+      "ore": 36,
+      "valutata": true,
+      "inizio": "2027-01-22",
+      "fine": "2027-03-22",
+      "note": null
+    },
+    {
+      "uf": "8.1",
+      "modulo": "8",
+      "anno": 1,
+      "nome": "Basi di elettrotecnica ed elettromagnetismo (macchine elettriche)",
+      "tipo": "aula",
+      "ore": 16,
+      "valutata": true,
+      "inizio": "2026-11-10",
+      "fine": "2026-11-24",
+      "note": null
+    },
+    {
+      "uf": "8.2",
+      "modulo": "8",
+      "anno": 1,
+      "nome": "Elettronica analogica e digitale",
+      "tipo": "aula",
+      "ore": 16,
+      "valutata": true,
+      "inizio": "2026-11-24",
+      "fine": "2027-01-19",
+      "note": null
+    },
+    {
+      "uf": "8.3",
+      "modulo": "8",
+      "anno": 1,
+      "nome": "I sistemi di controllo ed azionamento - PLC",
+      "tipo": "laboratorio",
+      "ore": 20,
+      "valutata": true,
+      "inizio": "2027-04-20",
+      "fine": "2027-04-29",
+      "note": null
+    },
+    {
+      "uf": "8.4",
+      "modulo": "8",
+      "anno": 1,
+      "nome": "Misure elettriche",
+      "tipo": "aula",
+      "ore": 16,
+      "valutata": true,
+      "inizio": "2027-01-26",
+      "fine": "2027-02-04",
+      "note": null
+    },
+    {
+      "uf": "8.5",
+      "modulo": "8",
+      "anno": 1,
+      "nome": "Impianti elettrici",
+      "tipo": "aula",
+      "ore": 20,
+      "valutata": true,
+      "inizio": "2027-02-04",
+      "fine": "2027-02-16",
+      "note": null
+    },
+    {
+      "uf": "8.6",
+      "modulo": "8",
+      "anno": 1,
+      "nome": "Laboratorio di elettronica",
+      "tipo": "aula",
+      "ore": 24,
+      "valutata": true,
+      "inizio": "2027-02-18",
+      "fine": "2027-03-02",
+      "note": null
+    },
+    {
+      "uf": "9.1",
+      "modulo": "9",
+      "anno": 1,
+      "nome": "Strumenti digitali per l’ambiente di lavoro",
+      "tipo": "laboratorio",
+      "ore": 16,
+      "valutata": true,
+      "inizio": "2026-11-11",
+      "fine": "2026-12-09",
+      "note": null
+    },
+    {
+      "uf": "9.2",
+      "modulo": "9",
+      "anno": 1,
+      "nome": "Fondamenti di intelligenza artificiale e machine learning",
+      "tipo": "laboratorio",
+      "ore": 12,
+      "valutata": true,
+      "inizio": "2027-01-13",
+      "fine": "2027-01-25",
+      "note": null
+    },
+    {
+      "uf": "9.3",
+      "modulo": "9",
+      "anno": 1,
+      "nome": "Utilizzo di modelli LLM e agenti AI per applicazioni aziendali",
+      "tipo": "laboratorio",
+      "ore": 20,
+      "valutata": true,
+      "inizio": "2027-02-03",
+      "fine": "2027-02-24",
+      "note": null
+    },
+    {
+      "uf": "11.1",
+      "modulo": "11",
+      "anno": 1,
+      "nome": "Manutenzione preventiva e predittiva",
+      "tipo": "aula",
+      "ore": 20,
+      "valutata": true,
+      "inizio": "2027-02-19",
+      "fine": "2027-03-19",
+      "note": null
+    },
+    {
+      "uf": "11.3",
+      "modulo": "11",
+      "anno": 1,
+      "nome": "Documentazione tecnico/amministrativa di gestione e controllo",
+      "tipo": "aula",
+      "ore": 12,
+      "valutata": true,
+      "inizio": "2027-01-28",
+      "fine": "2027-02-05",
+      "note": null
+    },
+    {
+      "uf": "11.4",
+      "modulo": "11",
+      "anno": 1,
+      "nome": "Elementi di Project Management",
+      "tipo": "aula",
+      "ore": 8,
+      "valutata": true,
+      "inizio": "2027-01-20",
+      "fine": "2027-01-21",
+      "note": null
+    },
+    {
+      "uf": "11.5",
+      "modulo": "11",
+      "anno": 1,
+      "nome": "Tipologie e strategie di manutenzione",
+      "tipo": "aula",
+      "ore": 8,
+      "valutata": true,
+      "inizio": "2026-12-02",
+      "fine": "2027-01-11",
+      "note": null
+    },
+    {
+      "uf": "11.6",
+      "modulo": "11",
+      "anno": 1,
+      "nome": "Tecniche di previsione delle modalità di guasto",
+      "tipo": "aula",
+      "ore": 8,
+      "valutata": true,
+      "inizio": "2027-01-13",
+      "fine": "2027-01-15",
+      "note": null
+    },
+    {
+      "uf": "13.1",
+      "modulo": "13",
+      "anno": 1,
+      "nome": "Progettazione di sistemi automatici",
+      "tipo": "aula",
+      "ore": 32,
+      "valutata": true,
+      "inizio": "2027-03-04",
+      "fine": "2027-03-23",
+      "note": null
+    },
+    {
+      "uf": "13.2",
+      "modulo": "13",
+      "anno": 1,
+      "nome": "Attuatori elettropneumatici e elettrooleodinamici",
+      "tipo": "aula",
+      "ore": 24,
+      "valutata": true,
+      "inizio": "2027-03-23",
+      "fine": "2027-04-06",
+      "note": null
+    },
+    {
+      "uf": "13.3",
+      "modulo": "13",
+      "anno": 1,
+      "nome": "Sistemi di controllo e automazione industriale",
+      "tipo": "aula",
+      "ore": 24,
+      "valutata": true,
+      "inizio": "2027-04-06",
+      "fine": "2027-04-20",
+      "note": null
+    },
+    {
+      "uf": "13.4",
+      "modulo": "13",
+      "anno": 1,
+      "nome": "Programmazione dei sistemi di automazione industriale",
+      "tipo": "laboratorio",
+      "ore": 28,
+      "valutata": true,
+      "inizio": "2027-04-30",
+      "fine": "2027-05-25",
+      "note": "La lezione del 25/05/2027 (4 h) è segnata 'lezione in eccesso' nel calendario. Da verificare se conta nelle ore della materia."
+    },
+    {
+      "uf": "13.5",
+      "modulo": "13",
+      "anno": 1,
+      "nome": "Laboratorio di automazione industriale",
+      "tipo": "laboratorio",
+      "ore": 40,
+      "valutata": true,
+      "inizio": "2027-03-22",
+      "fine": "2027-05-10",
+      "note": null
+    }
+  ],
+  "lezioni": [
+    {
+      "data": "2026-11-05",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "4.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-06",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "7.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-09",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "1.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-10",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-10",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-11",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "9.1",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2026-11-11",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "5.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-13",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "7.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-16",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "7.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-17",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-17",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-18",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "9.1",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2026-11-18",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "5.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-20",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "7.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-23",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "9.1",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2026-11-24",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-24",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-25",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "1.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-25",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-26",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "4.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-26",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-27",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-11-30",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "1.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-02",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "11.5",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-02",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "5.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-03",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "4.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-04",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "1.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-04",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-09",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "9.1",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2026-12-09",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-10",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "4.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-10",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "5.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-11",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "1.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-11",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-14",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "1.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-14",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "4.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-15",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-15",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-16",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "5.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-17",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "4.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-11",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "11.5",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-11",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-12",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-13",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "11.6",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-13",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "9.2",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-01-14",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "4.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-15",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "11.6",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-15",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-18",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-19",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-19",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-20",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "11.4",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-20",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "9.2",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-01-21",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "4.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-21",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "11.4",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-22",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "7.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-01-22",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-25",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "9.2",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-01-26",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.4",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-26",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.4",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-27",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "3.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-27",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "4.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-28",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "11.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-28",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "4.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-01-29",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "11.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-01",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "7.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-02-02",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.4",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-02",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.4",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-03",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "9.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-02-04",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.5",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-04",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.4",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-05",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "5.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-05",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "11.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-08",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "5.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-08",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "7.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-02-09",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.5",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-09",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.5",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-10",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "5.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-10",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "9.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-02-11",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.5",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-11",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.5",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-12",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "5.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-12",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "9.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-02-15",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "5.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-15",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "7.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-02-16",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.5",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-16",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.5",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-17",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "3.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-17",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "9.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-02-18",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.6",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-18",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.6",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-19",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "11.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-22",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "7.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-02-23",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.6",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-23",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.6",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-24",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "9.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-02-25",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.6",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-25",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.6",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-02-26",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "11.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-01",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "7.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-03-02",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.6",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-02",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.6",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-03",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "4.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-04",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-04",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-05",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "11.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-08",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "7.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-03-09",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-09",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-10",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "4.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-11",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-11",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-12",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "11.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-15",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "7.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-03-15",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "4.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-16",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-16",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-17",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "3.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-18",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-18",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-19",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "11.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-22",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "13.5",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-03-22",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "7.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-03-23",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-23",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-24",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "13.5",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-03-24",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "3.1",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-25",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-25",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-30",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-30",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-03-31",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.5",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-01",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-01",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-02",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-05",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-06",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-06",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-07",
+      "inizio": "15:00",
+      "fine": "18:00",
+      "ore": 3,
+      "uf": "13.5",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-08",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-08",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-09",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-12",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "6.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-13",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-13",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-14",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "3.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-14",
+      "inizio": "15:00",
+      "fine": "18:00",
+      "ore": 3,
+      "uf": "13.5",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-15",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-15",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-16",
+      "inizio": "15:00",
+      "fine": "18:00",
+      "ore": 3,
+      "uf": "13.5",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-19",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.5",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-20",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "13.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-04-20",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-22",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-22",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-26",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.5",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-27",
+      "inizio": "11:00",
+      "fine": "13:00",
+      "ore": 2,
+      "uf": "8.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-27",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-29",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "8.3",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-30",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "13.4",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-04-30",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.4",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-05-03",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "3.2",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-05-03",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.5",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-05-04",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.4",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-05-06",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.5",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-05-10",
+      "inizio": "14:00",
+      "fine": "17:00",
+      "ore": 3,
+      "uf": "13.5",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-05-11",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.4",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-05-13",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.4",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-05-19",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "3.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-05-20",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.4",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-05-25",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "ore": 4,
+      "uf": "13.4",
+      "tipo": "laboratorio"
+    },
+    {
+      "data": "2027-05-31",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "3.3",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-06-08",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "3.4",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-06-21",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "3.4",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-07-01",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "3.4",
+      "tipo": "aula"
+    },
+    {
+      "data": "2027-07-09",
+      "inizio": "09:00",
+      "fine": "13:00",
+      "ore": 4,
+      "uf": "3.4",
+      "tipo": "aula"
+    }
+  ],
+  "eventi_senza_ore": [
+    {
+      "data": "2026-11-05",
+      "inizio": "13:30",
+      "fine": "14:00",
+      "nome": "Induction BH"
+    },
+    {
+      "data": "2026-12-03",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "nome": "Climate Fresk"
+    },
+    {
+      "data": "2026-12-17",
+      "inizio": "14:00",
+      "fine": "18:00",
+      "nome": "Climate Fresk"
+    }
+  ]
+}
