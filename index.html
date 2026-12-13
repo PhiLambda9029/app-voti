@@ -66,6 +66,19 @@
       <div id="moduli"></div>
     </section>
 
+    <!-- ============ VISTA OGGI: lezioni del giorno ============ -->
+    <section id="vista-oggi" class="vista" hidden>
+      <div class="giorno-navigazione">
+        <button type="button" id="giorno-precedente" aria-label="Giorno di lezione precedente">‹</button>
+        <div class="giorno-titolo">
+          <div id="giorno-nome"></div>
+          <button type="button" id="giorno-oggi" class="link-oggi">Torna a oggi</button>
+        </div>
+        <button type="button" id="giorno-successivo" aria-label="Giorno di lezione successivo">›</button>
+      </div>
+      <div id="lezioni-giorno"></div>
+    </section>
+
     <!-- ============ VISTA 2: AGGIUNGI / MODIFICA ============ -->
     <section id="vista-aggiungi" class="vista" hidden>
       <!-- Visibile solo quando si modifica una voce esistente -->
@@ -83,6 +96,9 @@
           <input type="date" id="assenza-data" required>
         </label>
         <p id="assenza-calendario" class="tenue piccolo"></p>
+        <!-- Pulsanti rapidi con le ore delle lezioni di quel giorno -->
+        <div id="assenza-rapide" class="scelte-rapide"></div>
+        <p id="assenza-gia" class="nota" hidden></p>
         <label>Ore di assenza
           <input type="number" id="assenza-ore" min="1" max="12" step="1" inputmode="numeric" placeholder="1">
         </label>
@@ -169,6 +185,7 @@
   <!-- Barra di navigazione in basso -->
   <nav id="barra" class="barra" hidden>
     <button type="button" data-vista="riepilogo" class="attivo">Riepilogo</button>
+    <button type="button" data-vista="oggi">Oggi</button>
     <button type="button" data-vista="aggiungi">Aggiungi</button>
     <button type="button" data-vista="elenco">Elenco</button>
   </nav>

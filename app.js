@@ -196,6 +196,7 @@ document.getElementById("esci").addEventListener("click", () => esci());
 
 function ridisegna() {
   disegnaRiepilogo();
+  disegnaOggi();
   disegnaElenco();
 }
 
@@ -222,6 +223,13 @@ function mostraVista(nome) {
   }
   document.getElementById("conferma").hidden = true;
   document.getElementById("conferma-elenco").hidden = true;
+
+  // Entrando in "Aggiungi" (non in modifica), la data dell'assenza è quella del
+  // giorno che stavi guardando nella scheda Oggi
+  if (nome === "aggiungi" && !modifica && modello) {
+    document.getElementById("assenza-data").value = giornoVisualizzato;
+    mostraLezioniDelGiorno();
+  }
   window.scrollTo(0, 0);
 }
 
@@ -457,6 +465,139 @@ function creaSchedaModulo(modulo) {
 
 
 // =====================================================================
+//  3b. VISTA OGGI — le lezioni di un giorno
+// =====================================================================
+//  Mostra le lezioni del giorno scelto (all'apertura: oggi).
+//  Le frecce saltano al giorno di lezione precedente/successivo,
+//  così non si passa da sabati e domeniche vuoti.
+
+let giornoVisualizzato = oggiISO();
+
+// Elenco ordinato, senza ripetizioni, dei giorni in cui c'è almeno una lezione o un evento
+function giorniDiLezione() {
+  const giorni = new Set([...modello.lezioni.map(l => l.data), ...(modello.eventi_senza_ore || []).map(e => e.data)]);
+  return [...giorni].sort();
+}
+
+function disegnaOggi() {
+  const giorno = giornoVisualizzato;
+  const oggi = oggiISO();
+  document.getElementById("giorno-nome").textContent = nomeGiorno(giorno) + (giorno === oggi ? " · oggi" : "");
+  document.getElementById("giorno-oggi").hidden = giorno === oggi;
+
+  // frecce: disattivate se prima/dopo non ci sono altri giorni di lezione
+  const giorni = giorniDiLezione();
+  document.getElementById("giorno-precedente").disabled = !giorni.some(g => g < giorno);
+  document.getElementById("giorno-successivo").disabled = !giorni.some(g => g > giorno);
+
+  const box = document.getElementById("lezioni-giorno");
+  box.replaceChildren();
+
+  // lezioni ed eventi di quel giorno, in ordine di orario
+  const voci = [
+    ...modello.lezioni.filter(l => l.data === giorno).map(l => ({ ...l, evento: false })),
+    ...(modello.eventi_senza_ore || []).filter(e => e.data === giorno).map(e => ({ ...e, evento: true }))
+  ].sort((a, b) => a.inizio.localeCompare(b.inizio));
+
+  if (voci.length === 0) {
+    const vuoto = creaElemento("div", "giorno-vuoto");
+    vuoto.appendChild(creaElemento("p", null, giorno === oggi ? "Nessuna lezione oggi." : "Nessuna lezione in questo giorno."));
+    const prossima = modello.lezioni
+      .filter(l => l.data > giorno)
+      .sort((a, b) => (a.data + a.inizio).localeCompare(b.data + b.inizio))[0];
+    if (prossima) {
+      const m = trovaMateria(prossima.uf);
+      vuoto.appendChild(creaElemento("p", "tenue",
+        `Prossima lezione: ${nomeGiorno(prossima.data)} alle ${prossima.inizio} · ${prossima.uf} ${m ? m.nome : ""}`));
+      const vai = creaElemento("button", "pulsante-vai", "Vai a quel giorno");
+      vai.type = "button";
+      vai.addEventListener("click", () => { giornoVisualizzato = prossima.data; disegnaOggi(); });
+      vuoto.appendChild(vai);
+    } else {
+      vuoto.appendChild(creaElemento("p", "tenue", "Non ci sono altre lezioni nel calendario."));
+    }
+    box.appendChild(vuoto);
+  } else {
+    const scheda = creaElemento("div", "scheda-giorno");
+    const adesso = new Date();
+    const minutiAdesso = adesso.getHours() * 60 + adesso.getMinutes();
+    const aMinuti = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+
+    for (const v of voci) {
+      const riga = creaElemento("div", "lezione-giorno");
+      // stato rispetto all'ora attuale (solo per il giorno di oggi)
+      if (giorno === oggi && aMinuti(v.fine) <= minutiAdesso) riga.classList.add("passata");
+      if (giorno === oggi && aMinuti(v.inizio) <= minutiAdesso && minutiAdesso < aMinuti(v.fine)) riga.classList.add("in-corso");
+      if (v.evento) riga.classList.add("evento");
+
+      // orario su due righe: inizio in evidenza, fine sotto
+      const orario = creaElemento("div", "lezione-orario");
+      orario.append(creaElemento("div", null, v.inizio), creaElemento("div", "tenue piccolo", `– ${v.fine}`));
+      const corpo = creaElemento("div", "lezione-corpo");
+      if (v.evento) {
+        corpo.append(creaElemento("div", null, v.nome), creaElemento("div", "tenue piccolo", "evento senza ore di lezione"));
+      } else {
+        const m = trovaMateria(v.uf);
+        const modulo = modello.moduli.find(x => x.codice === (m ? m.modulo : v.uf.split(".")[0]));
+        const titolo = creaElemento("div");
+        titolo.append(creaElemento("span", "uf", v.uf + " "), document.createTextNode(m ? m.nome : ""));
+        const info = creaElemento("div", "lezione-info");
+        info.append(
+          creaElemento("span", "pastiglia neutra piccola", `${v.tipo} · ${v.ore} h`),
+          creaElemento("span", "tenue piccolo", modulo ? `Modulo ${modulo.codice} · ${modulo.nome}` : "")
+        );
+        corpo.append(titolo, info);
+      }
+      if (riga.classList.contains("in-corso")) corpo.appendChild(creaElemento("div", "etichetta-in-corso", "in corso"));
+      riga.append(orario, corpo);
+      scheda.appendChild(riga);
+    }
+    box.appendChild(scheda);
+
+    const oreGiorno = voci.filter(v => !v.evento).reduce((t, v) => t + v.ore, 0);
+    box.appendChild(creaElemento("p", "tenue totale-giorno", `Totale giornata: ${oreGiorno} h di lezione`));
+  }
+
+  // assenze già registrate in quel giorno (solo da leggere)
+  const oreAssenza = personali.assenze.filter(a => a.data === giorno).reduce((t, a) => t + a.ore, 0);
+  if (oreAssenza > 0) {
+    box.appendChild(creaElemento("p", "info", `Assenza registrata in questo giorno: ${oreAssenza} h`));
+  }
+}
+
+document.getElementById("giorno-precedente").addEventListener("click", () => {
+  const prima = giorniDiLezione().filter(g => g < giornoVisualizzato);
+  if (prima.length) { giornoVisualizzato = prima[prima.length - 1]; disegnaOggi(); }
+});
+document.getElementById("giorno-successivo").addEventListener("click", () => {
+  const dopo = giorniDiLezione().find(g => g > giornoVisualizzato);
+  if (dopo) { giornoVisualizzato = dopo; disegnaOggi(); }
+});
+document.getElementById("giorno-oggi").addEventListener("click", () => {
+  giornoVisualizzato = oggiISO();
+  disegnaOggi();
+});
+
+// Ogni minuto aggiorno la scheda (lezione "in corso", lezioni passate, cambio di giorno)
+let ultimoOggi = oggiISO();
+setInterval(() => {
+  if (!modello) return;
+  const oggi = oggiISO();
+  if (oggi !== ultimoOggi) {                 // è passata la mezzanotte con l'app aperta
+    if (giornoVisualizzato === ultimoOggi) giornoVisualizzato = oggi;
+    ultimoOggi = oggi;
+  }
+  if (!document.getElementById("vista-oggi").hidden) disegnaOggi();
+}, 60 * 1000);
+
+// "2026-12-14" → "lunedì 14 dicembre 2026"
+function nomeGiorno(iso) {
+  const [a, m, g] = iso.split("-").map(Number);
+  return new Date(a, m - 1, g).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
+
+// =====================================================================
 //  4. VISTA AGGIUNGI — interruttore Assenza / Voto
 // =====================================================================
 
@@ -492,33 +633,87 @@ function preparaFormAssenza() {
   const campoData = document.getElementById("assenza-data");
   campoData.value = oggiISO();
   campoData.addEventListener("change", mostraLezioniDelGiorno);
-  document.getElementById("assenza-ore").addEventListener("input", () => mostraErrore("assenza-errore", ""));
+  document.getElementById("assenza-ore").addEventListener("input", () => {
+    mostraErrore("assenza-errore", "");
+    evidenziaSceltaRapida();
+  });
   document.getElementById("form-assenza").addEventListener("submit", salvaAssenza);
   mostraLezioniDelGiorno();
 }
 
 // Solo un promemoria: mostra quali lezioni c'erano quel giorno secondo il calendario
+// Mostra le lezioni del giorno scelto e crea i pulsanti rapidi per le ore:
+// "Tutto il giorno · 8 h", "09:00–13:00 · 4 h", "14:00–18:00 · 4 h"
 function mostraLezioniDelGiorno() {
   const data = document.getElementById("assenza-data").value;
   const lezioni = modello.lezioni.filter(l => l.data === data);
   const p = document.getElementById("assenza-calendario");
+  const rapide = document.getElementById("assenza-rapide");
+  rapide.replaceChildren();
+
   if (lezioni.length === 0) {
     p.textContent = "Nessuna lezione in calendario in questa data.";
   } else {
-    const elenco = lezioni.map(l => `${l.inizio}–${l.fine} (${l.uf})`).join(", ");
-    const ore = lezioni.reduce((t, l) => t + l.ore, 0);
-    p.textContent = `In calendario: ${elenco} · ${ore} h`;
+    const oreGiorno = lezioni.reduce((t, l) => t + l.ore, 0);
+    p.textContent = `In calendario: ${oreGiorno} h di lezione. Tocca per inserire le ore:`;
+    const scelte = [];
+    if (lezioni.length > 1) scelte.push({ testo: `Tutto il giorno · ${oreGiorno} h`, ore: oreGiorno });
+    for (const l of lezioni) scelte.push({ testo: `${l.inizio}–${l.fine} · ${l.ore} h (${l.uf})`, ore: l.ore });
+    for (const sc of scelte) {
+      const b = creaElemento("button", "scelta-rapida", sc.testo);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        document.getElementById("assenza-ore").value = sc.ore;
+        evidenziaSceltaRapida();
+        mostraErrore("assenza-errore", "");
+      });
+      b.dataset.ore = sc.ore;
+      rapide.appendChild(b);
+    }
   }
+
+  // ore già registrate in quel giorno (esclusa la voce che sto modificando)
+  const gia = oreGiaRegistrate(data);
+  const avviso = document.getElementById("assenza-gia");
+  avviso.hidden = gia === 0;
+  if (gia > 0) avviso.textContent = `Attenzione: in questo giorno hai già registrato ${gia} h di assenza.`;
+  evidenziaSceltaRapida();
+}
+
+// Evidenzia il pulsante rapido che corrisponde alle ore scritte nel campo
+function evidenziaSceltaRapida() {
+  const ore = document.getElementById("assenza-ore").value;
+  let trovato = false;
+  for (const b of document.querySelectorAll("#assenza-rapide .scelta-rapida")) {
+    const attivo = !trovato && b.dataset.ore === ore;   // solo il primo che corrisponde
+    b.classList.toggle("attiva", attivo);
+    if (attivo) trovato = true;
+  }
+}
+
+function oreGiaRegistrate(data) {
+  return personali.assenze
+    .filter(a => a.data === data && !(modifica && modifica.tipo === "assenze" && a.id === modifica.id))
+    .reduce((t, a) => t + a.ore, 0);
 }
 
 function salvaAssenza(evento) {
   evento.preventDefault();            // impedisce al browser di ricaricare la pagina
+  document.getElementById("conferma").hidden = true;   // tolgo il messaggio del salvataggio precedente
   const data = document.getElementById("assenza-data").value;
   const ore = Number(document.getElementById("assenza-ore").value);
 
   if (!data) return mostraErrore("assenza-errore", "Scegli una data.");
   if (!Number.isInteger(ore) || ore < 1 || ore > 12) {
     return mostraErrore("assenza-errore", "Inserisci un numero di ore intero, da 1 a 12.");
+  }
+  // non si possono perdere più ore di quelle di lezione del giorno (se il giorno è nel calendario)
+  const oreGiorno = modello.lezioni.filter(l => l.data === data).reduce((t, l) => t + l.ore, 0);
+  const gia = oreGiaRegistrate(data);
+  if (oreGiorno > 0 && gia + ore > oreGiorno) {
+    return mostraErrore("assenza-errore", gia > 0
+      ? `In quel giorno ci sono ${oreGiorno} h di lezione e ne hai già registrate ${gia}: puoi aggiungerne al massimo ${Math.max(0, oreGiorno - gia)}.`
+      : `In quel giorno ci sono solo ${oreGiorno} h di lezione.`);
   }
   mostraErrore("assenza-errore", "");
 

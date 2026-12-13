@@ -304,3 +304,42 @@ header { border-bottom: 3px solid var(--turchese); }
 }
 .riga-pulsanti { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (max-width: 600px) { .riga-pulsanti { grid-template-columns: 1fr; } }
+
+/* =====================================================================
+   Scheda Oggi
+   ===================================================================== */
+.giorno-navigazione { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; margin-bottom: 12px; }
+.giorno-navigazione > button {
+  font: inherit; font-size: 22px; height: 44px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--bordo); background: var(--carta); color: var(--accento);
+}
+.giorno-navigazione > button:disabled { opacity: .35; cursor: default; }
+.giorno-titolo { text-align: center; }
+#giorno-nome { font-weight: 600; font-size: 16px; }
+#giorno-nome::first-letter { text-transform: uppercase; }
+.link-oggi { font: inherit; font-size: 13px; background: none; border: none; color: var(--accento); cursor: pointer; padding: 2px; text-decoration: underline; }
+.scheda-giorno { background: var(--carta); border: 1px solid var(--bordo); border-radius: var(--raggio); overflow: hidden; }
+.lezione-giorno { display: grid; grid-template-columns: 90px 1fr; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--bordo); }
+.lezione-giorno:first-child { border-top: none; }
+.lezione-orario { font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.lezione-orario .piccolo { font-weight: 400; }
+.lezione-info { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.pastiglia.piccola { font-size: 12px; font-weight: 500; padding: 1px 8px; }
+.lezione-giorno.passata { opacity: .5; }
+.lezione-giorno.in-corso { box-shadow: inset 4px 0 0 var(--turchese); background: var(--sfondo); }
+.lezione-giorno.evento .lezione-corpo { color: var(--tenue); }
+.etichetta-in-corso { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--su-accento); background: var(--accento); padding: 1px 8px; border-radius: 6px; }
+.totale-giorno { margin: 8px 2px; }
+.giorno-vuoto { background: var(--carta); border: 1px solid var(--bordo); border-radius: var(--raggio); padding: 16px; text-align: center; }
+.giorno-vuoto p { margin: 0 0 8px; }
+.pulsante-vai { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 8px; cursor: pointer; border: 1px solid var(--bordo); background: var(--carta); color: var(--accento); }
+@media (max-width: 600px) { .lezione-giorno { grid-template-columns: 76px 1fr; } }
+
+/* Pulsanti rapidi per le ore di assenza */
+.scelte-rapide { display: flex; flex-wrap: wrap; gap: 6px; }
+.scelte-rapide:empty { display: none; }
+.scheda-form button.scelta-rapida {
+  font-size: 14px; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--bordo); background: var(--sfondo); color: var(--testo);
+}
+.scheda-form button.scelta-rapida.attiva { background: var(--accento); color: var(--su-accento); border-color: var(--accento); font-weight: 600; }
