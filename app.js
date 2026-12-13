@@ -650,9 +650,17 @@ function mostraLezioniDelGiorno() {
   const p = document.getElementById("assenza-calendario");
   const rapide = document.getElementById("assenza-rapide");
   rapide.replaceChildren();
+  mostraErrore("assenza-errore", "");                 // nuova data: tolgo l'errore precedente
 
-  if (lezioni.length === 0) {
-    p.textContent = "Nessuna lezione in calendario in questa data.";
+  // Senza lezioni in quella data non si possono registrare assenze:
+  // nascondo il campo ore e il pulsante Salva
+  const senzaLezioni = lezioni.length === 0;
+  document.getElementById("assenza-ore-campo").hidden = senzaLezioni;
+  document.getElementById("assenza-salva").hidden = senzaLezioni;
+  p.className = senzaLezioni ? "nota" : "tenue piccolo";
+
+  if (senzaLezioni) {
+    p.textContent = "In questa data non ci sono lezioni in calendario: non si possono registrare assenze. Scegli un altro giorno.";
   } else {
     const oreGiorno = lezioni.reduce((t, l) => t + l.ore, 0);
     p.textContent = `In calendario: ${oreGiorno} h di lezione. Tocca per inserire le ore:`;
@@ -707,10 +715,13 @@ function salvaAssenza(evento) {
   if (!Number.isInteger(ore) || ore < 1 || ore > 12) {
     return mostraErrore("assenza-errore", "Inserisci un numero di ore intero, da 1 a 12.");
   }
-  // non si possono perdere più ore di quelle di lezione del giorno (se il giorno è nel calendario)
+  // l'assenza è possibile solo nei giorni con lezioni, e non oltre le ore di lezione del giorno
   const oreGiorno = modello.lezioni.filter(l => l.data === data).reduce((t, l) => t + l.ore, 0);
+  if (oreGiorno === 0) {
+    return mostraErrore("assenza-errore", "In questa data non ci sono lezioni in calendario: non si possono registrare assenze.");
+  }
   const gia = oreGiaRegistrate(data);
-  if (oreGiorno > 0 && gia + ore > oreGiorno) {
+  if (gia + ore > oreGiorno) {
     return mostraErrore("assenza-errore", gia > 0
       ? `In quel giorno ci sono ${oreGiorno} h di lezione e ne hai già registrate ${gia}: puoi aggiungerne al massimo ${Math.max(0, oreGiorno - gia)}.`
       : `In quel giorno ci sono solo ${oreGiorno} h di lezione.`);
