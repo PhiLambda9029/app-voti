@@ -205,11 +205,15 @@ function trovaColonne(elementiPagina1) {
 }
 
 // "rev 10 del 02_12_2026" nel nome del file → { revisione: 10, data: "2026-12-02" }
+// Tra le parole accetto spazi, trattini bassi, trattini e punti in qualsiasi
+// combinazione: "rev_10_del_02_12_2026", "Rev.10 del 2-12-26", "rev10del02.12.2026"…
 function revisioneDaNomeFile(nome) {
-  const m = nome.match(/rev\.?\s*(\d+)\s*del\s*(\d{2})[_.\-\/](\d{2})[_.\-\/](\d{2,4})/i);
+  const sep = "[\\s_.\\-]*";
+  const re = new RegExp(`rev${sep}(\\d+)${sep}del${sep}(\\d{1,2})[\\s_.\\-\\/]+(\\d{1,2})[\\s_.\\-\\/]+(\\d{2,4})`, "i");
+  const m = nome.match(re);
   if (!m) return { revisione: null, data: null };
   const anno = m[4].length === 2 ? "20" + m[4] : m[4];
-  return { revisione: Number(m[1]), data: `${anno}-${m[3]}-${m[2]}` };
+  return { revisione: Number(m[1]), data: `${anno}-${m[3].padStart(2, "0")}-${m[2].padStart(2, "0")}` };
 }
 
 function dataIso(ggmmaaaa) {
