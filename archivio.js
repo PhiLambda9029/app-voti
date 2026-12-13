@@ -20,6 +20,7 @@
 
 let fbApp = null, fbAuth = null, fbDb = null;
 let interrompiAscolto = null;        // funzione per smettere di ascoltare il documento
+let interrompiAscoltoCorso = null;   // idem, per il calendario condiviso
 
 // Nome con cui la versione precedente salvava i dati nel browser
 const CHIAVE_LOCALE = "voti-assenze/dati-personali/v1";
@@ -68,6 +69,7 @@ async function accedi() {
 
 async function esci() {
   if (interrompiAscolto) { interrompiAscolto(); interrompiAscolto = null; }
+  if (interrompiAscoltoCorso) { interrompiAscoltoCorso(); interrompiAscoltoCorso = null; }
   await FB.signOut(fbAuth);
 }
 
@@ -103,6 +105,44 @@ function salvaDatiPersonali(dati) {
   return FB.setDoc(documentoUtente(), {
     prove: dati.prove,
     assenze: dati.assenze,
+    aggiornato: new Date().toISOString()
+  });
+}
+
+
+// ---------------------------------------------------------------------
+//  Calendario condiviso del corso
+// ---------------------------------------------------------------------
+//  Documento "corsi/{idCorso}": contiene il modello del corso (materie,
+//  lezioni, regole…) più l'elenco degli amministratori. Lo leggono tutti gli
+//  utenti collegati; lo modifica solo l'amministratore (regole di Firestore).
+
+function utenteCorrente() {
+  const u = fbAuth.currentUser;
+  return u ? { uid: u.uid, email: u.email } : null;
+}
+
+// "callback" riceve i dati del corso, oppure null se il documento non esiste ancora
+function ascoltaCorso(idCorso, callback) {
+  if (interrompiAscoltoCorso) interrompiAscoltoCorso();
+  interrompiAscoltoCorso = FB.onSnapshot(FB.doc(fbDb, "corsi", idCorso), istantanea => {
+    callback(istantanea.exists() ? istantanea.data() : null);
+  }, errore => {
+    console.warn("Calendario condiviso non leggibile:", errore);
+    callback(null, errore);
+  });
+}
+
+// Pubblica il nuovo modello del corso per tutti
+async function pubblicaCorso(idCorso, modelloCorso, amministratori) {
+  // JSON.parse(JSON.stringify(...)) toglie eventuali valori "undefined",
+  // che Firestore non accetta
+  const pulito = JSON.parse(JSON.stringify(modelloCorso));
+  delete pulito.amministratori;
+  delete pulito.aggiornato;
+  await FB.setDoc(FB.doc(fbDb, "corsi", idCorso), {
+    ...pulito,
+    amministratori,
     aggiornato: new Date().toISOString()
   });
 }

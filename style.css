@@ -279,3 +279,18 @@ legend { font-size: 14px; color: var(--tenue); padding: 0 4px; }
 /* Colori ITS: titolo dell'app in indaco con una sottile linea turchese */
 header h1 { color: var(--accento); }
 header { border-bottom: 3px solid var(--turchese); }
+
+/* =====================================================================
+   Importazione del calendario
+   ===================================================================== */
+#calendario-info { margin: 0; }
+.anteprima { border-top: 1px solid var(--bordo); padding-top: 12px; display: grid; gap: 10px; }
+.anteprima h3 { margin: 0; font-size: 16px; }
+.anteprima h4 { margin: 4px 0 0; font-size: 14px; }
+.anteprima ul { margin: 0; padding-left: 20px; font-size: 14px; }
+.anteprima table td { padding: 4px 0; border: none; }
+.anteprima-revisione { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.anteprima-pulsanti { display: flex; justify-content: flex-end; gap: 8px; }
+#calendario-setup { word-break: break-all; }
+.riga-pulsanti { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 600px) { .riga-pulsanti { grid-template-columns: 1fr; } }

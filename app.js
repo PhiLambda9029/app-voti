@@ -18,6 +18,13 @@
 
 const FILE_MODELLO = "modello-corso-irs-2026-2028.json";
 
+// Identificativo del calendario condiviso in Firestore: documento "corsi/irs-2026-2028"
+const ID_CORSO = "irs-2026-2028";
+let modelloDaFile = null;        // il modello del file JSON (usato finché non arriva quello condiviso)
+let corsoCondiviso = null;       // il documento condiviso così com'è (null = non ancora pubblicato)
+let amministratoreCorso = false; // true se posso importare il calendario
+let importazioneInCorso = null;  // risultato dell'ultima lettura del PDF, in attesa di conferma
+
 let modello = null;
 let personali = datiPersonaliVuoti();
 let modifica = null;
@@ -55,11 +62,8 @@ document.getElementById("scegli-file").addEventListener("change", async (evento)
 // Chiamata una volta sola, quando il modello è caricato
 function iniziaCon(datiModello) {
   modello = datiModello;
-
-  const c = modello.corso;
-  document.getElementById("titolo-corso").textContent = c.nome;
-  document.getElementById("sottotitolo").textContent =
-    `${c.istituto} · ${c.biennio} · calendario rev. ${c.calendario.revisione} del ${formattaData(c.calendario.data)}`;
+  modelloDaFile = datiModello;
+  aggiornaIntestazione();
 
   preparaFormAssenza();
   preparaFormVoto();
@@ -67,6 +71,13 @@ function iniziaCon(datiModello) {
   // Collegamento a Firebase: da qui in poi tutto dipende dal login
   inizializzaArchivio();
   osservaUtente(alCambioUtente);
+}
+
+function aggiornaIntestazione() {
+  const c = modello.corso;
+  document.getElementById("titolo-corso").textContent = c.nome;
+  document.getElementById("sottotitolo").textContent =
+    `${c.istituto} · ${c.biennio} · calendario rev. ${c.calendario.revisione} del ${formattaData(c.calendario.data)}`;
 }
 
 // Dopo ogni modifica dei dati: aggiorno subito lo schermo e invio a Firebase.
@@ -98,12 +109,41 @@ function alCambioUtente(utente) {
     for (const sezione of document.querySelectorAll(".vista")) sezione.hidden = true;
     personali = datiPersonaliVuoti();
     migrazioneValutata = false;
+    corsoCondiviso = null;
+    amministratoreCorso = false;
+    applicaModello(modelloDaFile);
     return;
   }
 
   document.getElementById("utente-email").textContent = utente.email;
   mostraVista("riepilogo");
+  ascoltaCorso(ID_CORSO, alArrivoCorso);
   ascoltaDatiPersonali(alArrivoDati);
+}
+
+// Arriva (o cambia) il calendario condiviso. Se non esiste ancora, uso il file JSON.
+function alArrivoCorso(dati) {
+  corsoCondiviso = dati;
+  const io = utenteCorrente();
+  // Se il calendario condiviso non esiste ancora, mostro il pulsante di importazione:
+  // sarà comunque Firestore a decidere chi può pubblicare (regole di sicurezza).
+  amministratoreCorso = !dati || (dati.amministratori || []).includes(io && io.uid);
+
+  if (dati) {
+    const { amministratori, aggiornato, ...soloModello } = dati;   // tolgo i campi di servizio
+    applicaModello(soloModello);
+  } else {
+    applicaModello(modelloDaFile);
+  }
+}
+
+// Sostituisce il modello del corso e aggiorna tutto ciò che ne dipende
+function applicaModello(nuovo) {
+  modello = nuovo;
+  aggiornaIntestazione();
+  riempiModuliVoto();
+  mostraLezioniDelGiorno();
+  ridisegna();
 }
 
 // Chiamata subito dopo il login e poi a ogni cambiamento dei dati
@@ -505,18 +545,25 @@ function salvaAssenza(evento) {
 
 function preparaFormVoto() {
   document.getElementById("voto-data").value = oggiISO();
+  riempiModuliVoto();
+  document.getElementById("voto-modulo").addEventListener("change", disegnaMaterieVoto);
 
+  document.getElementById("form-voto").addEventListener("submit", salvaVoto);
+  document.getElementById("voto-valore").addEventListener("input", () => mostraErrore("voto-errore", ""));
+  document.getElementById("voto-materie").addEventListener("change", () => mostraErrore("voto-errore", ""));
+  disegnaMaterieVoto();
+}
+
+// Elenco dei moduli nel menu a tendina (rifatto se cambia il calendario)
+function riempiModuliVoto() {
   const select = document.getElementById("voto-modulo");
+  const scelto = select.value;
   select.replaceChildren(...modello.moduli.map(mod => {
     const opt = creaElemento("option", null, `${mod.codice} · ${mod.nome}`);
     opt.value = mod.codice;
     return opt;
   }));
-  select.addEventListener("change", disegnaMaterieVoto);
-
-  document.getElementById("form-voto").addEventListener("submit", salvaVoto);
-  document.getElementById("voto-valore").addEventListener("input", () => mostraErrore("voto-errore", ""));
-  document.getElementById("voto-materie").addEventListener("change", () => mostraErrore("voto-errore", ""));
+  if (modello.moduli.some(m => m.codice === scelto)) select.value = scelto;
   disegnaMaterieVoto();
 }
 
@@ -643,6 +690,7 @@ for (const b of document.querySelectorAll(".annulla-modifica")) {
 // =====================================================================
 
 function disegnaElenco() {
+  disegnaSezioneCalendario();
   // --- voti, dal più recente ---
   const voti = [...personali.prove].sort((a, b) => b.data.localeCompare(a.data));
   const boxVoti = document.getElementById("elenco-voti");
@@ -696,6 +744,214 @@ async function eliminaVoce(tipo, id, titolo, testo) {
   if (!ok) return;
   personali[tipo] = personali[tipo].filter(x => x.id !== id);   // tengo tutti tranne quello
   aggiornaDati();
+}
+
+// =====================================================================
+//  7b. CALENDARIO DEL CORSO: informazioni e importazione del PDF
+// =====================================================================
+
+function disegnaSezioneCalendario() {
+  const c = modello.corso.calendario;
+  const ore = modello.materie.reduce((t, m) => t + m.ore, 0);
+  const fonte = corsoCondiviso ? "condiviso" : "dal file dell'app (non ancora condiviso)";
+  document.getElementById("calendario-info").textContent =
+    `Revisione ${c.revisione} del ${formattaData(c.data)} · ${modello.materie.length} materie · ${ore} h · ${fonte}`;
+
+  document.getElementById("calendario-importa-etichetta").hidden = !amministratoreCorso;
+  document.getElementById("calendario-modello").hidden = !amministratoreCorso;
+
+  // Prima pubblicazione: mostro l'ID utente, che serve nelle regole di Firestore
+  const setup = document.getElementById("calendario-setup");
+  const io = utenteCorrente();
+  setup.hidden = !!corsoCondiviso || !io;
+  if (!corsoCondiviso && io) {
+    setup.textContent = `Il calendario non è ancora condiviso. Importando il PDF lo pubblichi per tutti. ` +
+      `Il tuo ID utente (serve nelle regole di Firestore): ${io.uid}`;
+  }
+}
+
+document.getElementById("calendario-importa").addEventListener("change", async evento => {
+  const file = evento.target.files[0];
+  evento.target.value = "";                      // permette di riscegliere lo stesso file
+  if (!file) return;
+
+  const stato = document.getElementById("calendario-stato");
+  stato.hidden = false;
+  stato.textContent = "Lettura del PDF in corso…";
+  document.getElementById("anteprima-calendario").hidden = true;
+
+  try {
+    const pagine = await leggiTestoPdf(file);
+    const analisi = analizzaCalendario(pagine);
+    if (!analisi.ok) {
+      stato.hidden = true;
+      const righe = analisi.errore.split("\n");
+      const testo = righe.slice(0, 6).join("\n") + (righe.length > 6 ? `\n…e altri ${righe.length - 6} problemi.` : "");
+      await avvisa("Calendario non importato", testo + "\nNessun dato è stato modificato.");
+      return;
+    }
+    const revisione = revisioneDaNomeFile(file.name);
+    importazioneInCorso = unisciCalendario(modello, analisi, revisione);
+    stato.hidden = true;
+    mostraAnteprimaCalendario(importazioneInCorso, revisione);
+  } catch (errore) {
+    console.error(errore);
+    stato.hidden = true;
+    await avvisa("Lettura non riuscita", "Il file non sembra un PDF leggibile: " + errore.message);
+  }
+});
+
+// Anteprima delle modifiche, da confermare prima della pubblicazione
+function mostraAnteprimaCalendario(risultato, revisioneDalNome) {
+  const box = document.getElementById("anteprima-calendario");
+  box.replaceChildren();
+  box.hidden = false;
+  const r = risultato.riepilogo, m = risultato.modifiche;
+
+  box.appendChild(creaElemento("h3", null, "Anteprima del nuovo calendario"));
+
+  // revisione: presa dal nome del file, correggibile
+  const riga = creaElemento("div", "anteprima-revisione");
+  const campoRev = document.createElement("input");
+  campoRev.type = "number"; campoRev.min = "0"; campoRev.id = "anteprima-rev";
+  campoRev.value = revisioneDalNome.revisione ?? (r.revisionePrima.revisione + 1);
+  const campoData = document.createElement("input");
+  campoData.type = "date"; campoData.id = "anteprima-data";
+  campoData.value = revisioneDalNome.data ?? oggiISO();
+  const l1 = creaElemento("label", null, "Revisione"); l1.appendChild(campoRev);
+  const l2 = creaElemento("label", null, "Del"); l2.appendChild(campoData);
+  riga.append(l1, l2);
+  box.appendChild(riga);
+  if (revisioneDalNome.revisione === null) {
+    box.appendChild(creaElemento("p", "nota", "Non ho trovato \"rev … del …\" nel nome del file: controlla revisione e data."));
+  }
+
+  // riepilogo numerico
+  const tabella = document.createElement("table");
+  const righeTab = [
+    ["Periodo del PDF", `${formattaData(r.periodo[0])} – ${formattaData(r.periodo[1])}`],
+    ["Lezioni lette", `${r.lezioni} (ore progressive verificate)`],
+    ["Ore totali", r.orePrima === r.oreDopo ? `${r.oreDopo} h (invariate)` : `${r.orePrima} h → ${r.oreDopo} h`],
+    ["Materie invariate", m.invariate]
+  ];
+  for (const [a, b] of righeTab) {
+    const tr = document.createElement("tr");
+    tr.append(creaElemento("td", "tenue", a), creaElemento("td", "numero", b));
+    tabella.appendChild(tr);
+  }
+  box.appendChild(tabella);
+
+  // elenchi delle modifiche
+  const elenco = (titolo, voci, classe = "") => {
+    if (voci.length === 0) return;
+    box.appendChild(creaElemento("h4", classe, `${titolo} (${voci.length})`));
+    const ul = document.createElement("ul");
+    for (const v of voci) ul.appendChild(creaElemento("li", null, v));
+    box.appendChild(ul);
+  };
+  elenco("Materie cambiate", m.cambiate.map(c => `${c.uf} ${c.nome}: ${c.dettagli.join(", ")}`));
+  elenco("Materie nuove", m.nuove.map(n => `${n.uf} ${n.nome} · ${n.ore} h · ${n.anno}° anno`));
+  elenco("Moduli nuovi (nome provvisorio, da rinominare)", m.moduliNuovi.map(c => `Modulo ${c}`));
+  elenco("Non più presenti nel calendario (restano con 0 h)", m.scomparse.map(s => {
+    const voti = personali.prove.filter(p => p.materie.includes(s.uf)).length;
+    return `${s.uf} ${s.nome}` + (voti ? ` — attenzione: hai ${voti} voti su questa materia` : "");
+  }), "rosso-testo");
+  if (!m.cambiate.length && !m.nuove.length && !m.scomparse.length) {
+    box.appendChild(creaElemento("p", "info buona", "Nessuna differenza nelle materie rispetto al calendario attuale."));
+  }
+
+  // pulsanti
+  const pulsanti = creaElemento("div", "anteprima-pulsanti");
+  const annulla = creaElemento("button", null, "Annulla");
+  annulla.type = "button";
+  annulla.addEventListener("click", () => { importazioneInCorso = null; box.hidden = true; });
+  const pubblica = creaElemento("button", "primario", corsoCondiviso ? "Pubblica per tutti" : "Pubblica il calendario condiviso");
+  pubblica.type = "button";
+  pubblica.addEventListener("click", () => pubblicaCalendario(pubblica));
+  pulsanti.append(annulla, pubblica);
+  box.appendChild(pulsanti);
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// --- Modifiche a mano del modello (nomi dei moduli, "valutata", note, regole…) ---
+// 1. "Scarica modello" → file JSON con il calendario attuale
+// 2. lo modifichi in VS Code
+// 3. "Pubblica modello da file JSON" → diventa il calendario condiviso
+
+document.getElementById("modello-scarica").addEventListener("click", () => {
+  const c = modello.corso.calendario;
+  const blob = new Blob([JSON.stringify(modello, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `modello-corso-${ID_CORSO}-rev${c.revisione}.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+
+document.getElementById("modello-carica").addEventListener("change", async evento => {
+  const file = evento.target.files[0];
+  evento.target.value = "";
+  if (!file) return;
+  let nuovo;
+  try {
+    nuovo = JSON.parse(await file.text());
+    if (nuovo.formato !== "app-voti-assenze/modello-corso" || !Array.isArray(nuovo.materie) ||
+        !Array.isArray(nuovo.moduli) || !Array.isArray(nuovo.lezioni) || !nuovo.regole) {
+      throw new Error("non è un modello del corso (mancano formato, materie, moduli, lezioni o regole).");
+    }
+    // ogni materia deve appartenere a un modulo esistente
+    const codici = new Set(nuovo.moduli.map(m => m.codice));
+    const orfane = nuovo.materie.filter(m => !codici.has(m.modulo)).map(m => m.uf);
+    if (orfane.length) throw new Error(`le materie ${orfane.join(", ")} hanno un modulo che non esiste.`);
+  } catch (errore) {
+    return avvisa("File non valido", "Il file " + errore.message);
+  }
+  const ore = nuovo.materie.reduce((t, m) => t + m.ore, 0);
+  const ok = await chiediConferma("Pubblicare questo modello?",
+    `Revisione ${nuovo.corso.calendario.revisione} · ${nuovo.moduli.length} moduli · ${nuovo.materie.length} materie · ${ore} h. ` +
+    `Sostituirà il calendario condiviso per tutti.`, "Pubblica", true);
+  if (!ok) return;
+  try {
+    const io = utenteCorrente();
+    await pubblicaCorso(ID_CORSO, nuovo, (corsoCondiviso && corsoCondiviso.amministratori) || [io.uid]);
+    mostraConferma("conferma-elenco", "Modello pubblicato: tutti i dispositivi lo ricevono in automatico.");
+    window.scrollTo(0, 0);
+  } catch (errore) {
+    avvisa(errore.code === "permission-denied" ? "Non autorizzato" : "Pubblicazione non riuscita",
+           errore.code === "permission-denied" ? "Solo l'amministratore del corso può pubblicare il calendario." : errore.message);
+  }
+});
+
+async function pubblicaCalendario(pulsante) {
+  if (!importazioneInCorso) return;
+  const nuovo = importazioneInCorso.modello;
+  const rev = Number(document.getElementById("anteprima-rev").value);
+  const data = document.getElementById("anteprima-data").value;
+  if (!Number.isInteger(rev) || rev < 0 || !data) {
+    return avvisa("Revisione mancante", "Inserisci numero e data della revisione.");
+  }
+  nuovo.corso.calendario = { revisione: rev, data };
+
+  const io = utenteCorrente();
+  const amministratori = (corsoCondiviso && corsoCondiviso.amministratori) || [io.uid];
+  pulsante.disabled = true;
+  pulsante.textContent = "Pubblicazione…";
+  try {
+    await pubblicaCorso(ID_CORSO, nuovo, amministratori);
+    importazioneInCorso = null;
+    document.getElementById("anteprima-calendario").hidden = true;
+    mostraConferma("conferma-elenco", `Calendario rev. ${rev} pubblicato: tutti i dispositivi lo ricevono in automatico.`);
+    window.scrollTo(0, 0);
+  } catch (errore) {
+    console.error(errore);
+    pulsante.disabled = false;
+    pulsante.textContent = "Riprova";
+    if (errore.code === "permission-denied") {
+      avvisa("Non autorizzato", "Solo l'amministratore del corso può pubblicare il calendario. Controlla le regole di Firestore.");
+    } else {
+      avvisa("Pubblicazione non riuscita", errore.message);
+    }
+  }
 }
 
 document.getElementById("esporta").addEventListener("click", () => esportaBackup(personali));

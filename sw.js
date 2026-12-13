@@ -27,6 +27,7 @@ const FILE_APP = [
   "./app.js",
   "./calcoli.js",
   "./archivio.js",
+  "./importa-calendario.js",
   "./firebase-config.js",
   "./modello-corso-irs-2026-2028.json",
   "./manifest.webmanifest",

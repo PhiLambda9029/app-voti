@@ -125,6 +125,23 @@
       <h2 class="titolo-sezione">Assenze</h2>
       <div id="elenco-assenze"></div>
 
+      <h2 class="titolo-sezione">Calendario del corso</h2>
+      <div class="scheda-form" id="sezione-calendario">
+        <p id="calendario-info"></p>
+        <p id="calendario-setup" class="tenue piccolo" hidden></p>
+        <label class="pulsante-file" id="calendario-importa-etichetta" hidden>Importa nuovo calendario (PDF)
+          <input type="file" id="calendario-importa" accept=".pdf,application/pdf" hidden>
+        </label>
+        <div id="calendario-modello" class="riga-pulsanti" hidden>
+          <button type="button" id="modello-scarica">Scarica modello (JSON)</button>
+          <label class="pulsante-file">Pubblica modello da file JSON
+            <input type="file" id="modello-carica" accept=".json,application/json" hidden>
+          </label>
+        </div>
+        <p id="calendario-stato" class="tenue" hidden></p>
+        <div id="anteprima-calendario" class="anteprima" hidden></div>
+      </div>
+
       <h2 class="titolo-sezione">Backup</h2>
       <div class="scheda-form">
         <p class="tenue">I dati sono salvati nel tuo account. Il backup è una copia di scorta in un file.</p>
@@ -162,6 +179,7 @@
   <script src="firebase-config.js"></script>
   <script src="calcoli.js"></script>
   <script src="archivio.js"></script>
+  <script src="importa-calendario.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
