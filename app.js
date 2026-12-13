@@ -760,13 +760,30 @@ function disegnaSezioneCalendario() {
   document.getElementById("calendario-importa-etichetta").hidden = !amministratoreCorso;
   document.getElementById("calendario-modello").hidden = !amministratoreCorso;
 
-  // Prima pubblicazione: mostro l'ID utente, che serve nelle regole di Firestore
+  // Prima pubblicazione: mostro l'ID utente, che serve nelle regole di Firestore,
+  // in un riquadro su una riga e con un pulsante per copiarlo senza errori
   const setup = document.getElementById("calendario-setup");
   const io = utenteCorrente();
   setup.hidden = !!corsoCondiviso || !io;
   if (!corsoCondiviso && io) {
-    setup.textContent = `Il calendario non è ancora condiviso. Importando il PDF lo pubblichi per tutti. ` +
-      `Il tuo ID utente (serve nelle regole di Firestore): ${io.uid}`;
+    const id = creaElemento("code", "id-utente", io.uid);
+    const copia = creaElemento("button", "copia-id", "Copia ID");
+    copia.type = "button";
+    copia.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(io.uid);
+        copia.textContent = "Copiato ✓";
+      } catch {
+        copia.textContent = "Selezionalo a mano";
+      }
+    });
+    const riga = creaElemento("span", "riga-id");
+    riga.append(id, copia);
+    setup.replaceChildren(
+      document.createTextNode("Il calendario non è ancora condiviso. Importando il PDF lo pubblichi per tutti. " +
+        "Il tuo ID utente (serve nelle regole di Firestore):"),
+      riga
+    );
   }
 }
 

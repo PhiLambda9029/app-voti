@@ -291,6 +291,16 @@ header { border-bottom: 3px solid var(--turchese); }
 .anteprima table td { padding: 4px 0; border: none; }
 .anteprima-revisione { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .anteprima-pulsanti { display: flex; justify-content: flex-end; gap: 8px; }
-#calendario-setup { word-break: break-all; }
+#calendario-setup { display: grid; gap: 6px; }
+.riga-id { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.id-utente {
+  font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--testo);
+  background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 6px; padding: 4px 8px;
+  white-space: nowrap; overflow-x: auto; max-width: 100%; user-select: all;
+}
+.copia-id {
+  font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--bordo); background: var(--carta); color: var(--accento);
+}
 .riga-pulsanti { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (max-width: 600px) { .riga-pulsanti { grid-template-columns: 1fr; } }
